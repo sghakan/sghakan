@@ -1,4 +1,6 @@
-- 👋 Hi, I’m @sghakan
-- 👀 I’m interested in Web Development
-- 🌱 I’m currently learning PHP
-- 📫 How to reach me: #Hakan#8903 @daniojeda234
+### Hola, soy Daniel 👋
+
+- ⚒️ Stack: TypeScript · React · Node · Postgres
+- 🚢 Ahora: construyendo **Beeward** (monitoring/alerting para VPS)
+- 📈 Me interesan: DevEx, observabilidad, rendimiento
+- 🧩 Open Source: issues y PRs bienvenidos
