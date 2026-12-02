@@ -1,0 +1,8 @@
+# Submissions tracker — meta-bugbounty
+#
+# Format (tab-separated):
+# <UUID>  <severity>  <VRT-or-class>  <one-line title>
+#
+# Use `/remember` after each submission to append the new ID and link
+# back to chained primitives.
+

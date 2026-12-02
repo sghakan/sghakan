@@ -1,0 +1,19 @@
+# Never commit raw evidence — contains live cookies, PII, HARs
+evidence/
+
+# Common artifact extensions
+*.har
+*.png
+*.jpg
+*.jpeg
+*.mp4
+*.mov
+
+# Local OS noise
+.DS_Store
+Thumbs.db
+
+# Secrets / config
+.env
+*.pem
+*.key
