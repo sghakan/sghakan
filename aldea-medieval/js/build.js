@@ -48,72 +48,110 @@ G.mkHouse = (p, hs, snow) => {
   const { w, d, Hw, Rr, ru, roof, wall, base, seed, chim } = hs;
   const e = .22, B = ru ? d : w, half = B / 2 + e, ctop = Hw + Rr + 5, mid = Math.floor(Hw * .5);
   const door = Math.max(0, Math.floor(w * 16 / 12 / 2) - (w > 2 ? 0 : 1));
+  const du0 = (door * 12 + 3) / 16, du1 = (door * 12 + 9) / 16;
+  const SC = [[64, 98, 66], [58, 84, 122], [138, 58, 46], [104, 74, 44]][seed % 4];
+  const sh = (f) => [SC[0] * f, SC[1] * f, SC[2] * f];
+  const FL = [[214, 58, 62], [236, 124, 160], [246, 206, 84], [240, 236, 226], [170, 110, 210]];
+  const BR = [[96, 50, 36], [128, 68, 46], [156, 90, 60], [178, 112, 78]];
   const rt = (u, v) => Hw + Rr * (1 - Math.abs((ru ? v : u) - B / 2) / half);
   const solid = (u, v, z) => {
-    if (chim && u >= chim[0] && u <= chim[0] + .26 && v >= chim[1] && v <= chim[1] + .26 && z <= ctop) return 3;
+    if (chim) {
+      const c0 = chim[0], c1 = chim[1], cap = z >= ctop - 1 ? .04 : 0;
+      if (u >= c0 - cap && u <= c0 + .26 + cap && v >= c1 - cap && v <= c1 + .26 + cap && z <= ctop) return 3;
+    }
+    if (u >= du0 - .03 && u <= du1 + .03 && v >= d && v <= d + .17 && z <= 1) return 4;
     const top = rt(u, v);
     if (u >= 0 && u <= w && v >= 0 && v <= d && z <= top - 2) return 1;
     if (u >= -e && u <= w + e && v >= -e && v <= d + e && z <= top && z >= top - 3 && z >= Hw - 3) return 2;
     return 0;
   };
-  const glass = (id, edge, sx, sy) => {
-    const c = edge ? [30, 34, 44] : (H(sx, sy, 1) < .2 ? [88, 102, 126] : [40, 46, 60]);
+  const glass = (id, edge, sx, sy, pr, pz, z0) => {
+    const c = edge ? [30, 34, 44] : ((pr - 5 + pz - z0) % 3 === 0 && H(sx, sy, 1) < .5 ? [96, 112, 138] : [42, 48, 64]);
     return [c[0], c[1], c[2], id, edge ? 0 : 1];
   };
   const shade = (m, f, u, v, z, sx, sy) => {
-    const n = (H(sx, sy, seed) - .5) * .12;
+    const n = (H(sx, sy, seed) - .5) * .1;
     if (m === 3) {
+      if (f === 'T') return z >= ctop && Math.abs(u - chim[0] - .13) < .08 && Math.abs(v - chim[1] - .13) < .08 ? [20, 18, 18] : R(p.stone, .85, sx, sy);
       const row = Math.floor(z / 2), a = (f === 'R' ? v : u) * 16;
       const mort = z % 2 === 0 || Math.floor(a + row * 2) % 4 === 0;
-      return R(p.stone, (f === 'L' ? .74 : f === 'R' ? .44 : .3) - (mort ? .22 : 0) + n, sx, sy);
+      return R(p.stone, (f === 'L' ? .76 : .44) - (mort ? .24 : 0) + (z >= ctop - 1 ? .12 : 0) + (H(Math.floor(a / 2), row, seed) - .5) * .2, sx, sy);
     }
+    if (m === 4) return R(p.stone, f === 'T' ? .82 + n : f === 'L' ? .55 : .35, sx, sy);
     if (m === 2) {
-      const a = (ru ? u : v) * 16, b = ru ? v : u, q = Math.abs(b - B / 2) * 16 * 1.2;
-      if (f !== 'T') return R(p.timber, f === 'L' ? .75 : .4, sx, sy);
+      const a = (ru ? u : v) * 16, b = ru ? v : u, q = Math.abs(b - B / 2) * 16 * 1.2, qm = half * 19.2;
+      if (f !== 'T') return R(p.timber, (f === 'L' ? .8 : .45) + (z > Hw - 1.5 ? .15 : 0), sx, sy);
       const fac = ru ? (b > B / 2 ? .74 : .4) : (b > B / 2 ? .5 : .68);
       if (snow) {
-        const gap = G.vnoise(a / 5, q / 2.4, seed) > .72 || q > half * 19.2 - 2;
-        if (!gap) return R(p.snow, fac + .1 + n, sx, sy);
+        const gap = G.vnoise(a / 5, q / 2.4, seed) > .72 || q > qm - 2;
+        if (!gap) return R(p.snow, fac + .1 + (G.vnoise(a / 3, q / 2, seed + 4) - .5) * .12 + n, sx, sy);
       }
       if (roof === 'thatch') {
+        if (q < 3) return (Math.floor(a) % 5 === 0) ? R(p.timber, .5, sx, sy) : R(p.thatch, fac - .12 - ((Math.floor(a) + Math.floor(q)) % 3 === 0 ? .14 : 0), sx, sy);
         const row = Math.floor(q / 4.5), fr = q / 4.5 - row;
-        let l = fac + (H(Math.floor(a / 1.5), row, seed) - .5) * .3 + (G.vnoise(a / 7, q / 7, seed + 2) - .5) * .25 - (fr > .76 ? .22 : 0);
-        if (q < 2.2) l -= .18;
+        let l = fac + (H(Math.floor(a / 1.3) + row * 7, row, seed) - .5) * .22 + (G.vnoise(a / 8, q / 8, seed + 2) - .5) * .14 - (fr > .76 ? .2 : fr < .22 ? -.08 : 0);
+        if (q > qm - 2.5) l -= .12 + (H(Math.floor(a), 0, seed) < .4 ? .12 : 0);
+        if (G.vnoise(a / 9, q / 6, seed + 9) > .76 && H(sx, sy, 3) < .5) return R(p.moss, l + .12, sx, sy);
         return R(p.thatch, l, sx, sy);
       }
-      const row = Math.floor(q / 3), off = row % 2 ? 2 : 0;
-      let l = fac + (H(Math.floor((a + off) / 4), row, seed) - .5) * .25 - ((q % 3) > 2.1 || ((a + off) % 4) < .9 ? .26 : 0);
-      if (q < 2.2) l -= .12;
+      if (q < 2.2) return R(p.slate, fac + (Math.floor(a / 3) % 2 ? .05 : -.12), sx, sy);
+      const row = Math.floor(q / 3.5), off = row % 2 ? 2 : 0, rq = q - row * 3.5, col = Math.floor((a + off) / 4);
+      let l = fac + (H(col, row, seed) - .5) * .3 + (rq < 1 ? .12 : 0) - (rq > 2.6 ? .3 : 0) - (((a + off) % 4) < .9 ? .24 : 0);
+      if (G.vnoise(a / 7, q / 5, seed + 9) > .8 && H(sx, sy, 3) < .6) return R(p.moss, l - .1, sx, sy);
       return R(p.slate, l, sx, sy);
     }
-    const lit = f === 'L' ? 1 : f === 'R' ? .55 : .8;
+    let lit = f === 'L' ? 1 : f === 'R' ? .55 : .8;
     const pa = (f === 'R' ? v : u) * 16, len = (f === 'R' ? d : w) * 16, pz = z;
-    const tim = () => R(p.timber, .15 + lit * .6 + n, sx, sy);
+    const eav = rt(u, v) - 2 - pz;
+    if (eav < 2.5) lit -= .3; else if (eav < 4.5) lit -= .15;
+    if (pz < 1.2) lit -= .12;
+    if (snow && eav < 3 && eav > .5 && f === 'L' && H(Math.floor(pa), 3, seed) < .3 && eav < 1 + H(Math.floor(pa), 4, seed) * 3) return [206, 226, 246];
+    if (snow && pz < 1.5 && H(sx, sy, 5) < .55) return R(p.snow, .55 + n, sx, sy);
+    const tim = () => R(p.timber, .15 + lit * .6 + (H(Math.floor(pa / 3), Math.floor(pz), seed) - .5) * .12 + n, sx, sy);
+    const plaster = () => {
+      if (H(Math.floor(pa / 12), f === 'L' ? 7 : 8, seed) < .3 && G.vnoise(pa / 5, pz / 4, seed + 3) > .66) {
+        const row = Math.floor(pz / 2), seam = pz % 2 < 1 || Math.floor((pa + row * 2) / 4) !== Math.floor((pa + row * 2 + 1) / 4);
+        return seam ? R(p.plaster, .1 + lit * .3, sx, sy) : BR[Math.min(3, Math.floor(lit * 3 + H(Math.floor((pa + row * 2) / 4), row, seed)))];
+      }
+      return R(p.plaster, .28 + lit * .6 + (G.vnoise(pa / 3, pz / 3, seed) - .5) * .16 - (pz < 3 ? .08 : 0) + n, sx, sy);
+    };
     const wood = () => (pz % 3) < 1 ? R(p.trunk, lit * .3, sx, sy) : R(p.trunk, .25 + lit * .5 + (H(Math.floor(pa / 5), Math.floor(pz / 3), seed) - .5) * .2 + n, sx, sy);
-    const plaster = () => R(p.plaster, .28 + lit * .6 + (G.vnoise(pa / 3, pz / 3, seed) - .5) * .16 + n, sx, sy);
     if (f === 'T') return tim();
     if (pz > Hw - .5) {
       if (pz < Hw + 1.5 || Math.abs(pa - len / 2) < 1) return tim();
       if (wall === 'wood') return (pa % 3) < 1 ? R(p.trunk, lit * .25, sx, sy) : R(p.trunk, .3 + lit * .45 + n, sx, sy);
+      if (Math.abs(pa - len / 2) < 3.5 && pz > Hw + 3 && pz < Hw + 7 && eav > 2) return Math.abs(pa - len / 2) > 2.5 || pz < Hw + 4 || pz > Hw + 6 ? tim() : [36, 34, 40];
       return plaster();
     }
     const pi = Math.floor(pa / 12), pr = pa - pi * 12, np = Math.floor(len / 12);
     if (f === 'L' && pi === door && pr >= 3 && pr < 9 && pz < mid) {
       if (pr < 4 || pr >= 8 || pz >= mid - 1) return tim();
-      if (pr >= 6.5 && pr < 7.5 && Math.floor(pz) === Math.floor(mid / 2)) return [196, 160, 90];
-      return R(p.trunk, .25 + lit * .4 + (Math.floor(pr) % 2 ? .1 : 0) + n, sx, sy);
+      if (pz >= mid - 2 && (pr < 5 || pr >= 7)) return tim();
+      if (pr >= 6.5 && pr < 7.5 && Math.floor(pz) === Math.floor(mid / 2)) return [214, 178, 96];
+      if ((pr < 5.5) && (Math.floor(pz) === 2 || Math.floor(pz) === mid - 3)) return [36, 34, 36];
+      return R(p.trunk, .2 + lit * .42 + (Math.floor(pr) % 2 ? .1 : 0) - (pr < 5 ? .12 : 0) + n, sx, sy);
     }
     const fid = f === 'L' ? 100 : 200;
-    if (pi < np && pr >= 4 && pr < 9) {
+    if (pi < np && pr >= 2 && pr < 11) {
       const up = Hw - mid >= 8 ? [mid + 2, mid + 7] : [mid + 2, Hw - 1];
-      if (H(pi, fid, seed) > .22 && pz >= up[0] && pz < up[1]) {
-        if (pr < 5 || pr >= 8 || pz < up[0] + 1 || pz >= up[1] - 1 || (pr >= 6 && pr < 7)) return tim();
-        return glass(fid + pi * 2 + 1, pz < up[0] + 2 || pz >= up[1] - 2, sx, sy);
-      }
-      if (!(f === 'L' && pi === door) && H(pi, fid + 3, seed) > .5 && pz >= 2 && pz < mid - 1) {
-        if (pr < 5 || pr >= 8 || pz < 3 || pz >= mid - 2) return tim();
-        return glass(fid + pi * 2 + 2, pz < 4, sx, sy);
-      }
+      const win = (z0, z1, id, box) => {
+        if (pz < z0 - (box ? 2 : 1) || pz >= z1) return null;
+        const shut = H(pi, fid + 5, seed) > .35;
+        if (pz < z0) {
+          if (pz >= z0 - 1 && pr >= 3 && pr < 10) return R(p.plank, .3 + lit * .5, sx, sy);
+          if (box && pz >= z0 - 2 && pr >= 3 && pr < 10) return snow ? R(p.snow, .7, sx, sy) : H(sx, sy, 7) < .55 ? FL[(H(sx >> 1, 0, seed) * 5) | 0] : [62, 110, 52];
+          return null;
+        }
+        if (pr < 4 || pr >= 9) {
+          if (!shut || pr < 2.5 || pr >= 10.5) return null;
+          const edge = pr < 3 || pr >= 10 || pz < z0 + .5 || pz >= z1 - 1;
+          return sh(edge ? .55 * lit : ((Math.floor(pz) % 2) ? .9 : .78) * (.55 + lit * .45));
+        }
+        if (pr < 5 || pr >= 8 || pz < z0 + 1 || pz >= z1 - 1 || (pr >= 6 && pr < 7)) return tim();
+        return glass(id, pz < z0 + 2 || pz >= z1 - 2, sx, sy, pr, pz, z0);
+      };
+      if (H(pi, fid, seed) > .22) { const c = win(up[0], up[1], fid + pi * 2 + 1, H(pi, fid + 9, seed) > .45); if (c) return c; }
+      if (!(f === 'L' && pi === door) && H(pi, fid + 3, seed) > .5) { const c = win(3, mid - 1, fid + pi * 2 + 2, false); if (c) return c; }
     }
     if (base && pz < 5) {
       const row = Math.floor(pz / 2.5), mort = (pz % 2.5) < 1 || Math.floor((pa + row * 3) / 5) !== Math.floor((pa + row * 3 + 1) / 5);

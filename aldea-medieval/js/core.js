@@ -101,7 +101,19 @@ G.spr = (w, h, fn) => {
       if (A(x, y) === 255 && (A(x - 1, y) < 255 || A(x + 1, y) < 255 || A(x, y - 1) < 255 || A(x, y + 1) < 255)) m.push((y * w + x) * 4);
     for (const k of m) { d[k] *= f; d[k + 1] *= f; d[k + 2] *= f; }
   };
-  fn(P, A, O, d, w, h);
+  // selective outline: dark on bottom/right edges, softer on top/left, rim light just inside top/left
+  const Q = (dark = .45, soft = .74, rim = 1.16) => {
+    const m = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      if (A(x, y) !== 255) continue;
+      const k = (y * w + x) * 4;
+      if (A(x + 1, y) < 255 || A(x, y + 1) < 255) m.push(k, dark);
+      else if (A(x - 1, y) < 255 || A(x, y - 1) < 255) m.push(k, soft);
+      else if (A(x - 2, y) < 255 || A(x, y - 2) < 255 || A(x - 1, y - 1) < 255) m.push(k, rim);
+    }
+    for (let i = 0; i < m.length; i += 2) { const k = m[i], f = m[i + 1]; d[k] *= f; d[k + 1] *= f; d[k + 2] *= f; }
+  };
+  fn(P, A, O, d, w, h, Q);
   cx.putImageData(im, 0, 0);
   return c;
 };

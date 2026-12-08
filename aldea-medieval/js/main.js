@@ -18,8 +18,14 @@ const sprites = s => {
   for (let v = 0; v < 6; v++) o.bush.push(G.mkBush(p, v + 1, s));
   for (let v = 0; v < 6; v++) o.rock.push(G.mkRock(p, v + 1, s));
   o.hay = [1, 2, 3].map(v => G.mkHay(p, v, s === 3)); o.logs = G.mkLogs(p, s === 3); o.well = G.mkWell(p, s === 3); o.lamp = G.mkLantern(p, s === 3);
+  const sn = s === 3;
+  o.barrel = G.mkBarrel(p, sn); o.crates = G.mkCrates(p, sn); o.woodpile = G.mkWoodpile(p, sn); o.bench = G.mkBench(p, sn);
+  o.cart = G.mkCart(p, sn); o.stall = [0, 1, 2].map(k => G.mkStall(p, sn, k)); o.sacks = G.mkSacks(p, sn); o.pots = G.mkPots(p, s);
+  o.sign = G.mkSign(p, sn); o.mill = G.mkMill(p, sn);
   return (SP[s] = o);
 };
+const SAILS = G.millSails();
+let millRot = 0;
 const objSpr = o => {
   const sp = sprites(season), l = sp[o.k];
   return Array.isArray(l) ? l[o.v % l.length] : o.k === 'lamp' ? sp.lamp : l;
@@ -37,7 +43,7 @@ const npcSpr = n => {
 const aniSpr = a => {
   const graze = a.st === 'idle' && a.k !== 'hen' && Math.floor(a.anim) % 3 !== 0, fr = a.st === 'walk' ? Math.floor(a.anim) % 2 : 0;
   const k = a.k + fr + (graze ? 'g' : '') + (a.dir > 0 ? 'r' : 'l'); a._c = a._c || {};
-  if (!a._c[k]) { const c = a.k === 'cow' ? G.mkCow(a.L, fr, graze) : a.k === 'deer' ? G.mkDeer(fr, graze, a.stag) : G.mkHen(fr); a._c[k] = a.dir > 0 ? c : G.flip(c); }
+  if (!a._c[k]) { const c = a.k === 'cow' ? G.mkCow(a.L, fr, graze) : a.k === 'sheep' ? G.mkSheep(fr, graze, a.seed) : a.k === 'deer' ? G.mkDeer(fr, graze, a.stag) : G.mkHen(fr); a._c[k] = a.dir > 0 ? c : G.flip(c); }
   return a._c[k];
 };
 
@@ -115,6 +121,73 @@ const updParticles = (dt, vx, vy) => {
   }
 };
 
+// ---- ambient life: cloud shadows, birds, butterflies, fireflies, falling leaves, water glints
+const fall = [], birds = [], bugs = [];
+let dtF = 0, birdT = 3, windT = 0, LUM = 255, LIv = 0;
+const CW = 384, CH = 192;
+const pnoise = (x, y, P, s) => {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const h = (a, b) => G.hash(((a % P) + P) % P, ((b % P) + P) % P, s);
+  const a = h(xi, yi), b = h(xi + 1, yi), c = h(xi, yi + 1), d = h(xi + 1, yi + 1);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+};
+const mkCloud = (thr) => {
+  const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+  const x = c.getContext('2d'), im = x.createImageData(CW, CH), d = im.data;
+  for (let y = 0; y < CH; y++) for (let X = 0; X < CW; X++) {
+    const u = X / CW, w = y * 2 / CW;
+    const v = pnoise(u * 4, w * 4, 4, 31) * .58 + pnoise(u * 8, w * 8, 8, 32) * .28 + pnoise(u * 16, w * 16, 16, 33) * .14;
+    const q = G.clamp((v - thr) / .07, 0, 1), dt = G.dith(X, y), lv = q > dt ? (q > .55 + dt * .45 ? 2 : 1) : 0;
+    const col = lv === 2 ? [196, 204, 226] : lv === 1 ? [224, 229, 240] : [255, 255, 255], k = (y * CW + X) * 4;
+    d[k] = col[0]; d[k + 1] = col[1]; d[k + 2] = col[2]; d[k + 3] = 255;
+  }
+  x.putImageData(im, 0, 0); return c;
+};
+const CL_SUN = mkCloud(.6), CL_OVC = mkCloud(.5);
+const toTile = (X, Y) => { const a = X / 16 - N, b = Y / 8; return [Math.floor((a + b) / 2), Math.floor((b - a) / 2)]; };
+const BUG_COL = [[246, 244, 232], [246, 214, 84], [232, 140, 64], [150, 190, 246], [222, 150, 214]];
+const updLife = (dt, vx, vy) => {
+  const bw = buf.width, bh = buf.height, day = LUM > 165, wet = S.weather === 'rain' || S.weather === 'snow';
+  windT += dt * Math.min(6, Math.max(1, speed ** .5));
+  millRot += dt * (S.weather === 'rain' ? 7 : S.weather === 'cloud' ? 5 : 3.2) * Math.min(3, Math.max(1, speed ** .25));
+  // birds
+  birdT -= dt;
+  if (birdT < 0 && day && !wet && birds.length < 12) {
+    birdT = 9 + Math.random() * 14;
+    const dir = Math.random() < .5 ? 1 : -1, n = 3 + ((Math.random() * 4) | 0), x0 = dir > 0 ? vx - 20 : vx + bw + 20, y0 = vy + bh * (.1 + Math.random() * .6), sp = 20 + Math.random() * 8, vy0 = (Math.random() - .5) * 6;
+    for (let k = 0; k < n; k++) birds.push({ x: x0 - dir * (Math.ceil(k / 2) * 7), y: y0 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 4, vx: dir * sp, vy: vy0, ph: Math.random() * 6 });
+  }
+  for (let k = birds.length - 1; k >= 0; k--) { const b = birds[k]; b.x += b.vx * dt; b.y += (b.vy + Math.sin(b.ph + b.x * .05) * 3) * dt; b.ph += dt; if (b.x < vx - 80 || b.x > vx + bw + 80 || b.y < vy - 80 || b.y > vy + bh + 80) birds.splice(k, 1); }
+  // butterflies by day (spring/summer), fireflies on summer nights
+  const wantB = day && !wet && season < 2 ? 9 : 0, wantF = LIv > .45 && !wet && (season === 1 || season === 0) ? (season === 1 ? 26 : 10) : 0;
+  let nb = 0, nf = 0; for (const b of bugs) b.ff ? nf++ : nb++;
+  for (let tries = 0; tries < 3 && (nb < wantB || nf < wantF); tries++) {
+    const x = vx + Math.random() * bw, y = vy + Math.random() * bh, [i, j] = toTile(x, y), t = W.tile(i, j);
+    const ff = nf < wantF && (nb >= wantB || Math.random() < .5);
+    if (ff ? (t === G.T.GRASS || t === G.T.FOREST || t === G.T.PAST || t === G.T.FIELD) : (t === G.T.GRASS || t === G.T.PAST)) { bugs.push({ ff, x, y, tx: x, ty: y, h: ff ? 4 + Math.random() * 10 : 6 + Math.random() * 5, t: 0, life: 14 + Math.random() * 20, ph: Math.random() * 7, c: BUG_COL[(Math.random() * BUG_COL.length) | 0] }); ff ? nf++ : nb++; }
+  }
+  for (let k = bugs.length - 1; k >= 0; k--) {
+    const b = bugs[k]; b.t += dt;
+    if (Math.hypot(b.tx - b.x, b.ty - b.y) < 2) { b.tx = b.x + (Math.random() - .5) * (b.ff ? 30 : 46); b.ty = b.y + (Math.random() - .5) * (b.ff ? 16 : 22); }
+    const a = Math.atan2(b.ty - b.y, b.tx - b.x), v = b.ff ? 5 : 12;
+    b.x += Math.cos(a) * v * dt + Math.sin(b.t * 7 + b.ph) * dt * (b.ff ? 2 : 6); b.y += Math.sin(a) * v * dt;
+    const gone = b.t > b.life || (b.ff ? !wantF : !wantB) && b.t > 1 || b.x < vx - 40 || b.x > vx + bw + 40 || b.y < vy - 40 || b.y > vy + bh + 40;
+    if (gone) bugs.splice(k, 1);
+  }
+  // autumn leaves drift down from the oaks and settle
+  for (let k = fall.length - 1; k >= 0; k--) {
+    const f = fall[k]; f.t += dt;
+    if (f.y < f.g) { f.y += dt * (7 + Math.sin(f.t * 2 + f.s)); f.x += Math.sin(f.t * 2.6 + f.s) * dt * 9 + dt * 2.5; } else f.land = (f.land || 0) + dt;
+    if (f.land > 3 || f.t > 20) fall.splice(k, 1);
+  }
+};
+const drawPuff = (x, y, r) => {
+  if (r <= 1) bx.fillRect(x, y, 1, 1);
+  else if (r === 2) bx.fillRect(x, y, 2, 2);
+  else if (r === 3) { bx.fillRect(x - 1, y, 3, 1); bx.fillRect(x, y - 1, 1, 3); }
+  else { bx.fillRect(x - 1, y - 2, 3, 5); bx.fillRect(x - 2, y - 1, 5, 3); }
+};
+
 // ---- draw
 let lights = [];
 const draw = dt => {
@@ -128,9 +201,24 @@ const draw = dt => {
   bx.drawImage(W.ground, vx, vy, bw, bh, 0, 0, bw, bh);
   const m = S.minute(), hr = m / 60, hour = G.clamp(hr < 12 ? hr + [0, .8, -.3, -1.1][season] : hr + [0, -.9, .5, 1.8][season], 0, 24), A = ambient(hour);
   const lum = .3 * A[0] + .59 * A[1] + .11 * A[2], LI = G.clamp((215 - lum) / 120, 0, 1);
+  LUM = lum; LIv = LI; dtF = dt;
+  const tN = performance.now() / 1000;
+  if (season !== 3 && lum > 170) {
+    if (!W.wat) { W.wat = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (W.t[W.id(i, j)] === G.T.WATER) W.wat.push([i * N + j, ...G.iso(i + .5, j + .5)]); }
+    for (const [q, X, Y] of W.wat) {
+      if (X < vx - 20 || X > vx + bw + 20 || Y < vy - 10 || Y > vy + bh + 10) continue;
+      for (let k = 0; k < 2; k++) {
+        const tt = tN * 2.2 + G.hash(q, k, 1) * 10, ph = Math.floor(tt), h = G.hash(q, k, ph);
+        if (h > .2) continue;
+        const x = Math.round(X - vx + (G.hash(q, k, ph + 77) - .5) * 18), y = Math.round(Y - vy + (G.hash(q, k, ph + 99) - .5) * 7), f = tt - ph;
+        bx.fillStyle = f < .5 ? 'rgba(255,255,255,.9)' : 'rgba(220,240,255,.55)';
+        if (f > .25 && f < .6) { bx.fillRect(x - 1, y, 3, 1); bx.fillRect(x, y - 1, 1, 3); } else bx.fillRect(x, y, f < .25 ? 2 : 1, 1);
+      }
+    }
+  }
   const list = [];
   const inView = (X, Y, pad = 70) => X > vx - pad && X < vx + bw + pad && Y > vy - 20 && Y < vy + bh + pad + 30;
-  for (const o of W.obj) if (inView(o.X, o.Y)) list.push(o);
+  for (const o of W.obj) if ((!o.of || o.of.built) && inView(o.X, o.Y, o.k === 'mill' ? 140 : 70)) list.push(o);
   for (const h of S.houses) if (inView(h.X, h.Y, 130)) list.push(h);
   for (const s of S.sites) if (inView(s.X, s.Y, 130)) list.push(s);
   for (const n of S.npcs) if (!n.inside) { const [X, Y] = G.iso(n.i, n.j); n.X = X; n.Y = Y; n.dp = n.i + n.j; if (inView(X, Y, 20)) list.push(n); }
@@ -149,24 +237,63 @@ const draw = dt => {
       const c = aniSpr(o); bx.drawImage(c, Math.round(o.X - c.width / 2 - vx), Math.round(o.Y - c.height + 2 - vy));
     } else {
       const sp = objSpr(o); bx.drawImage(sp.c, Math.round(o.X - sp.ax - vx), Math.round(o.Y - sp.ay - vy));
+      if (o.k === 'mill') bx.drawImage(SAILS[Math.floor(millRot) % 8], Math.round(o.X + sp.hx - vx - 33), Math.round(o.Y + sp.hy - vy - 33));
+      else if (o.k === 'oak' && season === 2 && fall.length < 70 && Math.random() < dtF * .35) { const c = sp.c; fall.push({ x: o.X - sp.ax + c.width * (.2 + Math.random() * .6), y: o.Y - sp.ay + c.height * (.15 + Math.random() * .35), g: o.Y + 2 + Math.random() * 6, t: 0, s: Math.random() * 7, c: pal.leaf[3 + ((Math.random() * 4) | 0)] }); }
       if (o.k === 'lamp' && LI > .15) { const lx0 = o.X - sp.ax + sp.lx - vx, ly0 = o.Y - sp.ay + sp.ly - vy; lights.push([lx0, ly0 + 6, glowLamp]); bx.fillStyle = '#ffe9a6'; bx.fillRect(Math.round(lx0), Math.round(ly0) - 1, 1, 2); }
     }
   }
   for (const p of smoke) {
-    const a = (1 - p.t / p.life) * .7; if (a <= 0) continue;
-    bx.globalAlpha = a; bx.fillStyle = season === 3 ? '#dfe5f0' : '#c9ccd2';
-    const sz = p.t < .8 ? 2 : 1; bx.fillRect(Math.round(p.x - vx), Math.round(p.y - vy), sz, sz);
+    const u = p.t / p.life, a = (1 - u) * (u < .08 ? u / .08 : 1) * .62; if (a <= 0) continue;
+    bx.globalAlpha = a; bx.fillStyle = u < .25 ? (season === 3 ? '#c4cad8' : '#a9acb4') : (season === 3 ? '#e4e9f2' : '#cfd2d8');
+    drawPuff(Math.round(p.x - vx), Math.round(p.y - vy), 1 + Math.min(3, Math.floor(u * 5)));
   }
   bx.globalAlpha = 1;
-  if (lum < 252) {
+  for (const f of fall) {
+    const x = Math.round(f.x - vx), y = Math.round(f.y - vy); if (x < -2 || y < -2 || x > bw + 2 || y > bh + 2) continue;
+    bx.globalAlpha = f.land ? Math.max(0, 1 - f.land / 3) : 1;
+    bx.fillStyle = `rgb(${f.c[0]},${f.c[1]},${f.c[2]})`; bx.fillRect(x, y, (f.land || Math.floor(f.t * 3 + f.s) % 2) ? 2 : 1, 1);
+  }
+  bx.globalAlpha = 1;
+  for (const b of bugs) {
+    if (b.ff) continue;
+    const x = Math.round(b.x - vx), y = Math.round(b.y - vy), hy = Math.round(y - b.h - Math.abs(Math.sin(b.t * 3 + b.ph)) * 3), open = Math.floor(b.t * 9 + b.ph) % 2;
+    bx.fillStyle = 'rgba(10,20,10,.25)'; bx.fillRect(x, y, 1, 1);
+    bx.fillStyle = `rgb(${b.c[0]},${b.c[1]},${b.c[2]})`;
+    if (open) { bx.fillRect(x - 1, hy, 1, 1); bx.fillRect(x + 1, hy, 1, 1); bx.fillRect(x - 1, hy - 1, 1, 1); bx.fillRect(x + 1, hy - 1, 1, 1); } else bx.fillRect(x, hy - 1, 1, 1);
+    bx.fillStyle = '#2a2420'; bx.fillRect(x, hy, 1, 1);
+  }
+  for (const b of birds) {
+    const x = Math.round(b.x - vx), y = Math.round(b.y - vy), f = Math.floor(b.ph * 7) % 4, d = b.vx > 0 ? 1 : -1;
+    bx.fillStyle = 'rgba(8,16,12,.16)'; bx.fillRect(x + 7, y + 22, 3, 1);
+    bx.fillStyle = '#2c2a30'; bx.fillRect(x, y, 2, 1); bx.fillRect(x + (d > 0 ? 2 : -1), y - 1, 1, 1);
+    const wy = f === 0 ? -2 : f === 1 || f === 3 ? -1 : 1;
+    bx.fillRect(x - 1, y + Math.sign(wy), 1, 1); bx.fillRect(x + 2, y + Math.sign(wy), 1, 1);
+    if (wy === -2) { bx.fillRect(x - 2, y - 2, 1, 1); bx.fillRect(x + 3, y - 2, 1, 1); } else if (wy === -1) { bx.fillRect(x - 2, y - 1, 1, 1); bx.fillRect(x + 3, y - 1, 1, 1); }
+  }
+  const cloudA = (S.weather === 'sun' || S.weather === 'cloud') ? G.clamp((lum - 150) / 70, 0, 1) * (S.weather === 'cloud' ? .9 : .7) : 0;
+  if (lum < 252 || cloudA > .02) {
     lx.globalCompositeOperation = 'source-over'; lx.globalAlpha = 1;
     lx.fillStyle = `rgb(${A[0] | 0},${A[1] | 0},${A[2] | 0})`; lx.fillRect(0, 0, bw, bh);
+    if (cloudA > .02) {
+      const cm = S.weather === 'cloud' ? CL_OVC : CL_SUN, ox = (((vx + windT * 5) % CW) + CW) % CW, oy = (((vy + windT * 1.6) % CH) + CH) % CH;
+      lx.globalCompositeOperation = 'multiply'; lx.globalAlpha = cloudA;
+      for (let y = -oy; y < bh; y += CH) for (let x = -ox; x < bw; x += CW) lx.drawImage(cm, Math.round(x), Math.round(y));
+      lx.globalAlpha = 1;
+    }
     if (LI > .02) {
       lx.globalCompositeOperation = 'lighter';
       for (const [x, y, g] of lights) { lx.globalAlpha = LI * (.85 + Math.sin(performance.now() / 180 + x) * .06); lx.drawImage(g, Math.round(x - g.width / 2), Math.round(y - g.height / 2 + 4)); }
     }
     bx.globalCompositeOperation = 'multiply'; bx.drawImage(lm, 0, 0); bx.globalCompositeOperation = 'source-over'; bx.globalAlpha = 1;
   }
+  if (LI > .3) for (const b of bugs) {
+    if (!b.ff) continue;
+    const a = Math.max(0, Math.sin(b.t * 1.7 + b.ph)) ** 2 * Math.min(1, b.t, b.life - b.t) * LI; if (a < .05) continue;
+    const x = Math.round(b.x - vx), y = Math.round(b.y - vy - b.h);
+    bx.globalAlpha = a * .35; bx.fillStyle = '#b8e060'; bx.fillRect(x - 1, y, 3, 1); bx.fillRect(x, y - 1, 1, 3);
+    bx.globalAlpha = a; bx.fillStyle = '#f2ffb0'; bx.fillRect(x, y, 1, 1);
+  }
+  bx.globalAlpha = 1;
   if (wx.length) {
     const night = lum < 140;
     for (const p of wx) {
@@ -222,7 +349,7 @@ const cardFill = () => {
   if (sel.job) { $('cT').textContent = sel.name; $('cS').textContent = sel.role + ' · ' + (sel.inside ? 'Durmiendo en casa' : sel.act); }
   else if (sel.res) { $('cT').textContent = sel.name; $('cS').textContent = `${pl(sel.res.length, 'vecino', 'vecinos')} · ${sel.res.filter(n => n.inside).length} en casa`; }
   else if (sel.prog != null) { $('cT').textContent = 'Obra en marcha'; $('cS').textContent = `${Math.floor(sel.prog * 100)} % construida · ${pl(sel.crew || 0, 'constructor', 'constructores')}`; }
-  else { $('cT').textContent = sel.k === 'cow' ? 'Vaca' : sel.k === 'deer' ? (sel.stag ? 'Ciervo' : 'Cierva') : 'Gallina'; $('cS').textContent = sel.st === 'walk' ? 'Paseando' : 'Pastando tranquila'; }
+  else { $('cT').textContent = sel.k === 'cow' ? 'Vaca' : sel.k === 'sheep' ? 'Oveja' : sel.k === 'deer' ? (sel.stag ? 'Ciervo' : 'Cierva') : 'Gallina'; $('cS').textContent = sel.st === 'walk' ? 'Paseando' : 'Pastando tranquila'; }
 };
 const select = o => { sel = o; follow = !!(o && (o.job || o.area)); card.hidden = !o; if (o) cardFill(); };
 $('cX').onclick = () => select(null);
@@ -281,7 +408,7 @@ const loop = now => {
   if (!paused) S.update(dt * speed / G.MIN_REAL);
   if (S.season() !== season) setSeason(S.season());
   const [vx, vy] = draw(dt);
-  updParticles(paused ? 0 : dt, vx, vy);
+  updParticles(paused ? 0 : dt, vx, vy); updLife(paused ? 0 : dt, vx, vy);
   hudT += dt; if (hudT > .15) { hud(hudT); hudT = 0; }
   requestAnimationFrame(loop);
 };

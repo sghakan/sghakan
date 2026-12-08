@@ -25,7 +25,7 @@ G.makeSim = (W, data) => {
     return out;
   };
   const addHouse = l => {
-    blockLot(l, 1);
+    blockLot(l, 1); l.built = true;
     const [X, Y] = G.iso(l.i0, l.j0);
     const h = { lot: l, X, Y, dp: l.i0 + l.j0 + (l.w + l.d) / 2, res: [], lit: 0, name: l.k === 0 ? 'Taberna del Jabalí' : 'Casa ' + FAM[l.k % FAM.length] };
     S.houses.push(h);
@@ -52,7 +52,8 @@ G.makeSim = (W, data) => {
   let jk = 0;
   S.houses.forEach((h, k) => { const n = k === 0 ? 2 : 3 + (k % 2); for (let q = 0; q < n; q++) spawn(h, jobsFor(jk++)); });
   // animals
-  for (let k = 0; k < 7; k++) S.animals.push({ k: 'cow', i: 31 + r() * 8, j: 4 + r() * 6, area: [30.4, 3.4, 39.6, 10.6], L: { c1: G.hx(k % 3 ? '#e9e3d6' : '#8a4b26'), c2: G.hx(k % 2 ? '#3a2a20' : '#6b3a1e'), seed: k }, sp: .025, st: 'idle', timer: r() * 60, dir: 1, anim: 0 });
+  for (let k = 0; k < 7; k++) S.animals.push({ k: 'sheep', i: 31 + r() * 8, j: 4 + r() * 6, area: [30.4, 3.4, 39.6, 10.6], seed: k, sp: .02, st: 'idle', timer: r() * 60, dir: 1, anim: 0 });
+  for (let k = 0; k < 5; k++) S.animals.push({ k: 'cow', i: 31 + r() * 8, j: 4 + r() * 6, area: [30.4, 3.4, 39.6, 10.6], L: { c1: G.hx(k % 3 ? '#e9e3d6' : '#8a4b26'), c2: G.hx(k % 2 ? '#3a2a20' : '#6b3a1e'), seed: k }, sp: .025, st: 'idle', timer: r() * 60, dir: 1, anim: 0 });
   for (const [ci, cj] of [[6, 32], [9, 40], [40, 42], [18, 44], [44, 26]]) for (let k = 0; k < 2; k++) S.animals.push({ k: 'deer', stag: k === 0, i: ci + r() * 2, j: cj + r() * 2, area: [ci - 5, cj - 5, ci + 5, cj + 5], sp: .05, st: 'idle', timer: r() * 60, dir: 1, anim: 0 });
   for (let k = 0; k < 9; k++) S.animals.push({ k: 'hen', i: 21 + r() * 6, j: 18.5 + r() * 2, area: [20.5, 17.5, 27.5, 20.8], sp: .03, st: 'idle', timer: r() * 20, dir: 1, anim: 0 });
 
@@ -148,8 +149,7 @@ G.makeSim = (W, data) => {
         face(n, tx, ty);
         if (dd <= dist) { n.i = tx; n.j = ty; dist -= dd; n.pi++; } else { n.i += dx / dd * dist; n.j += dy / dd * dist; n.anim += dist * 9; dist = 0; }
       }
-      n.anim += .13 * dm * 3;
-      n.fr = Math.floor(n.anim) % 2;
+      n.fr = Math.floor(n.anim * .9) % 4;
       if (!n.path || n.pi >= n.path.length) {
         n.path = null;
         if (n.after === 'home') { n.inside = true; n.st = 'idle'; n.act = 'Durmiendo en casa'; return; }
