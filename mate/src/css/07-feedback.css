@@ -35,7 +35,7 @@
     justify-content: center;
     gap: .4rem 1rem;
     padding: .6rem 1rem;
-    border-radius: var(--r-pill);
+    border-radius: var(--r);
     border: 1px solid color-mix(in oklab, var(--glow) 28%, transparent);
     background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--glow) 16%, transparent), transparent), var(--glass-thin);
     font-size: var(--text-sm);
@@ -50,7 +50,7 @@
     gap: .35em;
     min-block-size: 1.5rem;
     padding: 0 .6rem;
-    border-radius: var(--r-pill);
+    border-radius: var(--r-xs);
     border: 1px solid color-mix(in oklab, var(--glow) 32%, transparent);
     background: color-mix(in oklab, var(--glow) 15%, transparent);
     color: color-mix(in oklab, var(--glow), var(--ink) 35%);
@@ -63,7 +63,7 @@
     background: radial-gradient(120% 100% at 50% 0%, rgb(255 255 255 / .3), transparent 60%), var(--glow);
     color: var(--on-accent);
     font-weight: 600;
-    box-shadow: 0 4px 12px -4px color-mix(in oklab, var(--glow) 80%, transparent);
+    box-shadow: 0 4px 12px -4px color-mix(in oklab, var(--glow) calc(80% * var(--glow-k)), transparent);
   }
   .badge-outline { background: transparent; }
   .badge .dot { --size: .45rem; }
@@ -98,7 +98,7 @@
     block-size: var(--size);
     border-radius: 50%;
     background: var(--glow);
-    box-shadow: 0 0 10px color-mix(in oklab, var(--glow) 80%, transparent);
+    box-shadow: 0 0 10px color-mix(in oklab, var(--glow) calc(80% * var(--glow-k)), transparent);
     vertical-align: middle;
   }
   .dot-pulse::after {
@@ -134,7 +134,7 @@
     background:
       linear-gradient(to bottom, rgb(255 255 255 / .35), transparent 60%),
       linear-gradient(90deg, color-mix(in oklab, var(--glow) 70%, black 8%), var(--glow));
-    box-shadow: 0 0 16px color-mix(in oklab, var(--glow) 70%, transparent);
+    box-shadow: 0 0 16px color-mix(in oklab, var(--glow) calc(70% * var(--glow-k)), transparent);
     transition: inline-size .6s var(--ease-out);
   }
   .progress-lg { block-size: .9rem; }
@@ -182,7 +182,7 @@
     background: conic-gradient(var(--glow) calc(var(--value) * 1%), var(--deep-bot) 0);
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--track)), #000 calc(100% - var(--track) + 1px));
     mask: radial-gradient(farthest-side, transparent calc(100% - var(--track)), #000 calc(100% - var(--track) + 1px));
-    filter: drop-shadow(0 0 6px color-mix(in oklab, var(--glow) 60%, transparent));
+    filter: drop-shadow(0 0 6px color-mix(in oklab, var(--glow) calc(60% * var(--glow-k)), transparent));
   }
   .ring small { display: block; margin-top: .2em; font: 500 .7rem/1 var(--font); color: var(--ink-3); text-align: center; }
 

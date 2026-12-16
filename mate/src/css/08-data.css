@@ -176,7 +176,7 @@
     block-size: .85rem;
     border-radius: 50%;
     background: var(--glow, var(--humo));
-    box-shadow: 0 0 0 4px var(--bg), 0 0 14px color-mix(in oklab, var(--glow, var(--humo)) 80%, transparent);
+    box-shadow: 0 0 0 4px var(--bg), 0 0 14px color-mix(in oklab, var(--glow, var(--humo)) calc(80% * var(--glow-k)), transparent);
   }
   .timeline strong { display: block; font-weight: 600; }
   .timeline time { display: block; margin-top: .15rem; color: var(--ink-3); font-size: var(--text-xs); }
@@ -249,7 +249,7 @@
     color: var(--on-accent);
     font-weight: 600;
     background: radial-gradient(100% 80% at 50% 0%, rgb(255 255 255 / .4), transparent 60%), var(--glow);
-    box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--glow) 90%, transparent);
+    box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--glow) calc(90% * var(--glow-k)), transparent);
   }
 
   /* ── Carrusel (scroll nativo con snap) ────────────────── */

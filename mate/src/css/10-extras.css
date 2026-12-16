@@ -94,7 +94,7 @@
     color: var(--on-accent);
     font: 600 var(--text-xs)/1 var(--font);
     text-align: center;
-    box-shadow: 0 4px 14px -4px color-mix(in oklab, var(--glow) 80%, transparent);
+    box-shadow: 0 4px 14px -4px color-mix(in oklab, var(--glow) calc(80% * var(--glow-k)), transparent);
   }
   .has-ribbon { overflow: hidden; }
 

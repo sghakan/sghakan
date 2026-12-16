@@ -31,11 +31,11 @@ Para los íconos, pegá el contenido de `dist/mate-icons.svg` al principio del `
 <svg class="icon"><use href="#i-home"/></svg>
 ```
 
-Las fuentes sugeridas son Outfit (títulos), Inter (texto) y JetBrains Mono (código). Si no las cargás, Mate usa las fuentes del sistema.
+La fuente sugerida es Geist, con Geist Mono para código (las dos están en Google Fonts). Si no las cargás, Mate usa Inter o las fuentes del sistema.
 
 ## Conceptos
 
-**Luz.** Cada componente lee `--glow`. Las clases `glow-celeste`, `glow-yerba`, `glow-sol`, `glow-brasa`, `glow-malbec`, `glow-dulce`, `glow-accent` y `glow-none` la cambian en cualquier elemento y sus hijos.
+**Luz.** Cada componente lee `--glow`. Las clases `glow-celeste`, `glow-yerba`, `glow-sol`, `glow-brasa`, `glow-malbec`, `glow-dulce`, `glow-accent` y `glow-none` la cambian en cualquier elemento y sus hijos. `--glow-k` regula cuánta luz escapa de orbes, botones y barras: `0` es sobrio, `1` es expresivo, y el valor por defecto es `.6`.
 
 | Token | Color | Uso |
 |---|---|---|
@@ -46,7 +46,9 @@ Las fuentes sugeridas son Outfit (títulos), Inter (texto) y JetBrains Mono (có
 | `--malbec` | `#c56cf0` | acento alternativo |
 | `--dulce` | `#e9a15f` | cálido |
 
-**Modo.** `data-mode="night|day|auto"` en `<html>` o en cualquier contenedor. Los colores usan `light-dark()`, así que cambiar de modo es cambiar `color-scheme`, y un subárbol puede estar de día dentro de una página de noche.
+**Modo.** `data-mode="night|day|auto"` en `<html>` o en cualquier contenedor. Los colores usan `light-dark()`, así que cambiar de modo es cambiar `color-scheme`, y un subárbol puede estar de día dentro de una página de noche. En `auto`, si el `<html>` tiene `data-theme="light|dark"` (lo ponen muchos visores y CMS), Mate lo sigue; si no, sigue al sistema.
+
+**Forma.** Radios en `--r-xs`, `--r-sm`, `--r`, `--r-lg` y `--r-xl`. Botones, campos y segmentados usan `--r-control` (10px); con `999px` vuelven a ser píldoras.
 
 **Vidrio.** `--blur` y `--sat` controlan el desenfoque. `data-glass="off"` lo vuelve sólido en ese subárbol, y Mate respeta `prefers-reduced-transparency` y `prefers-reduced-motion`.
 
@@ -57,12 +59,12 @@ Las fuentes sugeridas son Outfit (títulos), Inter (texto) y JetBrains Mono (có
 - **Superficies:** `glass`, `glass-thin`, `glass-thick`, `glass-clear`, `well`, `well-deep`, `orb`, `spotlight`, `backdrop`, `divider`
 - **Acciones:** `btn` (sólido, tinte, fantasma, enlace, ícono, cargando), `btn-group`, `segmented`, `kbd`, copiar
 - **Formularios:** `field`, `input`, `textarea`, `select` (de vidrio en Chromium), `input-wrap`, `input-group`, `check`, `radio`, `switch`, `range`, `stepper`, `otp`, `tags-input`, `swatches`, `rating`, `dropzone`
-- **Navegación:** `sidebar` (riel de orbes que se abre en panel), `navbar`, `tabs`, `breadcrumb`, `pagination`, `steps`, `dock`, `tabbar`, `menu`, menú contextual, `tree`, scrollspy
+- **Navegación:** `sidebar` (riel de orbes que se abre en panel; `.sidebar-body` scrollea si el panel no entra), `navbar`, `tabs`, `breadcrumb`, `pagination`, `steps`, `dock`, `tabbar`, `menu`, menú contextual, `tree`, scrollspy
 - **Overlays:** `dialog`, `drawer`, hoja inferior, `popover`, tooltips sin JS, `toast`, `palette` (⌘K)
 - **Feedback:** `alert`, `banner`, `badge`, `dot`, contador, `progress`, `progress-stack`, `ring`, `spinner`, `dots`, `skeleton`, `empty`, `loader-mate`
 - **Datos:** `card`, `tiles`, `avatar`, `avatar-group`, `list`, `table` ordenable, `stat`, `timeline`, `accordion`, `calendar`, `carousel`, `kv`, `chips`, `tag`
 - **Infra:** `uptime`, `meter`, `gauge`, `spark`, `bars`, `signal`, `ping`, `terminal`
-- **Rarezas:** `marquee`, `compare`, `notif-stack`, `ribbon`, `shimmer-text`
+- **Extras:** `marquee`, `compare`, `notif-stack`, `ribbon`, `shimmer-text`
 - **Utilidades:** `stack`, `row`, `cols`, `cols-auto`, `spread`, `pad`, `muted`, `faint`, `truncate`, `sr-only` y otras, con nombres elegidos para no chocar con Tailwind.
 
 Abrí `index.html` para verlos todos en vivo, con el código de cada uno listo para copiar.
@@ -97,6 +99,7 @@ Mate.toast({ title: 'Deploy listo', body: 'main → producción', glow: 'yerba',
 Mate.open('#mi-dialogo')
 Mate.close('#mi-dialogo')
 Mate.mode('day')          // 'day' | 'night' | 'auto'; sin argumento, lo lee
+Mate.scheme()             // el modo que se ve: 'day' o 'night', con auto resuelto
 Mate.accent('malbec')     // nombre de la paleta o cualquier color CSS
 Mate.sidebar(el, true)
 Mate.place(flotante, ancla, 'bottom-end')

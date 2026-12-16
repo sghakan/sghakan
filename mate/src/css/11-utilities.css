@@ -82,7 +82,7 @@
   .round { border-radius: var(--r); }
   .round-lg { border-radius: var(--r-lg); }
   .pill { border-radius: var(--r-pill); }
-  .halo { box-shadow: 0 0 0 1px color-mix(in oklab, var(--glow, var(--accent)) 40%, transparent), 0 10px 40px -10px color-mix(in oklab, var(--glow, var(--accent)) 70%, transparent); }
+  .halo { box-shadow: 0 0 0 1px color-mix(in oklab, var(--glow, var(--accent)) calc(40% * var(--glow-k)), transparent), 0 10px 40px -10px color-mix(in oklab, var(--glow, var(--accent)) calc(70% * var(--glow-k)), transparent); }
 
   /* Accesibilidad */
   .sr-only {

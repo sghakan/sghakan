@@ -28,9 +28,9 @@
     --on-accent: #0b0f17;
 
     /* ── Tipografía ───────────────────────────────────────── */
-    --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --font-display: "Outfit", "Inter", ui-sans-serif, system-ui, sans-serif;
-    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --font: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-display: var(--font);
+    --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     --text-xs: .75rem;
     --text-sm: .875rem;
     --text-md: 1rem;
@@ -50,19 +50,26 @@
     --sp-8: 4rem;
 
     /* ── Forma ────────────────────────────────────────────── */
-    --r-xs: 8px;
-    --r-sm: 12px;
-    --r: 18px;
-    --r-lg: 26px;
-    --r-xl: 34px;
+    --r-xs: 6px;
+    --r-sm: 8px;
+    --r: 12px;
+    --r-lg: 16px;
+    --r-xl: 24px;
     --r-pill: 999px;
+    /* Botones, campos y segmentados. 999px para el look píldora. */
+    --r-control: 10px;
     --control: 2.75rem;
     --control-sm: 2.25rem;
     --control-lg: 3.25rem;
 
     /* ── Vidrio ───────────────────────────────────────────── */
     --blur: 22px;
-    --sat: 170%;
+    --sat: 160%;
+
+    /* ── Luz ──────────────────────────────────────────────────
+       Cuánta luz de --glow escapa de orbes, botones y barras.
+       0 = sobrio, 1 = expresivo. */
+    --glow-k: .6;
 
     /* ── Movimiento ───────────────────────────────────────── */
     --ease: cubic-bezier(.2, .8, .2, 1);
@@ -96,6 +103,9 @@
   [data-mode="night"] { color-scheme: dark; }
   [data-mode="day"] { color-scheme: light; }
   [data-mode="auto"] { color-scheme: light dark; }
+  /* En auto, un data-theme en <html> (lo ponen muchos visores) manda sobre el sistema */
+  :root[data-mode="auto"][data-theme="light"] { color-scheme: light; }
+  :root[data-mode="auto"][data-theme="dark"] { color-scheme: dark; }
 
   :root {
     --bg: light-dark(#e4e9f0, #08090d);

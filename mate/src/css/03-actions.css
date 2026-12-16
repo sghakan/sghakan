@@ -10,7 +10,7 @@
     gap: .55em;
     min-block-size: var(--_h);
     padding: 0 1.15em;
-    border-radius: var(--r-pill);
+    border-radius: var(--r-control);
     border: 1px solid var(--line);
     color: var(--ink);
     font: 500 var(--text-sm)/1 var(--font);
@@ -37,22 +37,24 @@
     color: var(--on-accent);
     font-weight: 600;
     background:
-      radial-gradient(120% 100% at 50% 0%, rgb(255 255 255 / .35), transparent 55%),
+      linear-gradient(to bottom, rgb(255 255 255 / .16), transparent 60%),
       var(--glow);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / .5),
-      inset 0 -2px 6px color-mix(in oklab, var(--glow), black 25%),
-      0 8px 22px -8px color-mix(in oklab, var(--glow) 75%, transparent);
+      inset 0 1px 0 rgb(255 255 255 / .38),
+      inset 0 -1px 0 color-mix(in oklab, var(--glow), black 22%),
+      0 1px 2px rgb(0 0 0 / .2),
+      0 8px 22px -8px color-mix(in oklab, var(--glow) calc(75% * var(--glow-k)), transparent);
   }
   .btn-solid:hover {
     background:
-      radial-gradient(120% 100% at 50% 0%, rgb(255 255 255 / .45), transparent 60%),
+      linear-gradient(to bottom, rgb(255 255 255 / .24), transparent 60%),
       var(--glow);
     border-color: color-mix(in oklab, var(--glow) 70%, white 30%);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / .55),
-      inset 0 -2px 6px color-mix(in oklab, var(--glow), black 25%),
-      0 10px 30px -8px color-mix(in oklab, var(--glow) 90%, transparent);
+      inset 0 1px 0 rgb(255 255 255 / .45),
+      inset 0 -1px 0 color-mix(in oklab, var(--glow), black 22%),
+      0 1px 2px rgb(0 0 0 / .2),
+      0 10px 30px -8px color-mix(in oklab, var(--glow) calc(90% * var(--glow-k)), transparent);
   }
 
   /* Tinte: vidrio con un poco del color */
@@ -133,7 +135,7 @@
     display: inline-flex;
     gap: 2px;
     padding: 4px;
-    border-radius: var(--r-pill);
+    border-radius: var(--r-control);
     border: 1px solid var(--line);
     background: linear-gradient(to bottom, var(--well-bot), var(--well-top));
     box-shadow: inset 0 2px 6px -2px var(--shade), inset 0 -1px 0 var(--rim-low);
@@ -148,9 +150,9 @@
     left: 0;
     width: var(--w, 0px);
     translate: var(--x, 0px) 0;
-    border-radius: var(--r-pill);
+    border-radius: max(4px, calc(var(--r-control) - 4px));
     background:
-      radial-gradient(70% 60% at 50% 110%, color-mix(in oklab, var(--glow) 55%, transparent), transparent 80%),
+      radial-gradient(70% 60% at 50% 110%, color-mix(in oklab, var(--glow) calc(55% * var(--glow-k)), transparent), transparent 80%),
       linear-gradient(to bottom, light-dark(#fff, rgb(255 255 255 / .16)), light-dark(rgb(255 255 255 / .85), rgb(255 255 255 / .06)));
     box-shadow: inset 0 1px 0 var(--rim), 0 4px 12px -4px var(--shade);
     transition: translate .5s var(--spring), width .5s var(--spring);
@@ -164,7 +166,7 @@
     min-block-size: calc(var(--control) - 10px);
     padding: 0 1.05em;
     border: 0;
-    border-radius: var(--r-pill);
+    border-radius: max(4px, calc(var(--r-control) - 4px));
     background: none;
     color: var(--ink-2);
     font: 500 var(--text-sm)/1 var(--font);

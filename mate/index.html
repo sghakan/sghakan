@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es-AR" data-mode="night" data-mate-persist>
+<html lang="es-AR" data-mode="auto" data-mate-persist>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,28 +7,30 @@
 <meta name="claude:search" content="Documentación interactiva de Mate, un framework de UI de vidrio esmerilado con más de 70 componentes en CSS y JavaScript sin dependencias. Se navega con un sidebar de orbes luminosos, se prueba cada componente en vivo y se copia su código. Parecido a la documentación de Bootstrap, en modo noche con paneles translúcidos, luces de colores y un panel para personalizar los tokens.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="dist/mate.css">
 <style>
   /* Estilos propios de la documentación (no son parte de Mate) */
   html { scroll-padding-top: 1.25rem; }
   body { padding-inline-start: calc(5.25rem + 2rem); }
   .docs-nav { position: fixed; z-index: 50; inset-block: 1rem; inset-inline-start: 1rem; }
-  .docs-nav.is-expanded { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
-  @media (max-height: 860px) { .docs-nav { --orb: 2.65rem; gap: .6rem; } }
+  @media (max-height: 940px) { .docs-nav { --orb: 2.65rem; gap: .6rem; } }
   @media (max-height: 700px) { .docs-nav { --orb: 2.35rem; } }
   main { max-inline-size: 1240px; margin-inline: auto; padding: 0 clamp(16px, 3vw, 40px) 2rem; }
   .docs-top, .docs-scrim { display: none; }
+  .docs-tools { position: absolute; z-index: 45; top: 1rem; right: 1rem; display: flex; gap: .25rem; padding: .25rem; border-radius: calc(var(--r-control) + .25rem); }
+  .mode-btn[aria-pressed="true"] .i-sun, .mode-btn[aria-pressed="false"] .i-moon { display: none; }
 
   /* Portada */
   .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; min-block-size: min(100dvh, 62rem); padding-block: 2.5rem; }
   .brand { display: flex; align-items: center; gap: .85rem; margin-bottom: 1.6rem; }
-  .brand-name { font: 600 2.1rem/1 var(--font-display); letter-spacing: -.03em; }
-  .hero h1 { font-size: clamp(2rem, 1.35rem + 2.2vw, 3.1rem); line-height: 1.05; margin-bottom: 1.1rem; }
+  .brand-name { font: 600 1.75rem/1 var(--font-display); letter-spacing: -.035em; }
+  .hero h1 { font-size: clamp(2rem, 1.4rem + 2vw, 3rem); line-height: 1.05; letter-spacing: -.035em; margin-bottom: 1.1rem; }
   .hero .lead { max-inline-size: 56ch; margin-bottom: 1.8rem; }
+  .hero .lead code { white-space: nowrap; }
   .hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 2.4rem 0 0; padding-top: 1.4rem; border-top: 1px solid var(--line); }
   .hero-stats dt { color: var(--ink-3); font-size: var(--text-xs); }
-  .hero-stats dd { margin: .2rem 0 0; font: 600 1.65rem/1.1 var(--font-display); letter-spacing: -.02em; }
+  .hero-stats dd { margin: .2rem 0 0; font: 600 1.5rem/1.1 var(--font-display); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
   .stage { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; padding: clamp(1rem, 2.4vw, 1.75rem); border-radius: var(--r-xl); isolation: isolate; }
   .stage > .wide { grid-column: 1 / -1; }
   .stage .card-head h4 { margin: 0; }
@@ -47,11 +49,10 @@
   .scene::before {
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
     background:
-      radial-gradient(26% 38% at 18% 28%, color-mix(in oklab, var(--celeste) 75%, transparent), transparent 70%),
-      radial-gradient(22% 34% at 84% 22%, color-mix(in oklab, var(--dulce) 80%, transparent), transparent 70%),
-      radial-gradient(28% 40% at 66% 86%, color-mix(in oklab, var(--malbec) 60%, transparent), transparent 70%),
-      radial-gradient(16% 22% at 40% 70%, color-mix(in oklab, var(--yerba) 55%, transparent), transparent 70%),
-      repeating-linear-gradient(90deg, light-dark(rgb(14 18 25 / .05), rgb(255 255 255 / .05)) 0 2px, transparent 2px 44px),
+      radial-gradient(34% 46% at 16% 24%, color-mix(in oklab, var(--celeste) 42%, transparent), transparent 70%),
+      radial-gradient(30% 40% at 86% 20%, color-mix(in oklab, var(--humo) 30%, transparent), transparent 70%),
+      radial-gradient(34% 46% at 70% 90%, color-mix(in oklab, var(--malbec) 26%, transparent), transparent 70%),
+      repeating-linear-gradient(90deg, light-dark(rgb(14 18 25 / .04), rgb(255 255 255 / .035)) 0 1px, transparent 1px 40px),
       linear-gradient(160deg, light-dark(#dbe3ee, #1a202c), light-dark(#eef1f6, #0c0f14));
   }
   .stage.scene::before { border: 1px solid var(--line); }
@@ -59,13 +60,13 @@
   /* Secciones y demos */
   .sec { padding-top: clamp(3.5rem, 7vw, 6rem); }
   .sec-head { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 1.6rem; }
-  .sec-head h2 { margin: 0; font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
+  .sec-head h2 { margin: 0; font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); letter-spacing: -.03em; }
   .sec-head p { margin: .35rem 0 0; color: var(--ink-2); max-inline-size: 62ch; }
   .demos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr)); }
   .demo { display: flex; flex-direction: column; min-inline-size: 0; border-radius: var(--r-lg); border: 1px solid var(--line); background: light-dark(rgb(255 255 255 / .38), rgb(255 255 255 / .025)); box-shadow: inset 0 1px 0 var(--rim-low); }
   .demo.wide { grid-column: 1 / -1; }
   .demo-head { padding: 1.25rem 1.4rem 0; }
-  .demo-head h3 { margin: 0 0 .3rem; font-size: 1.15rem; }
+  .demo-head h3 { margin: 0 0 .3rem; font-size: 1.05rem; letter-spacing: -.015em; }
   .demo-head p { margin: 0; max-inline-size: 66ch; color: var(--ink-2); font-size: var(--text-sm); }
   .demo-stage { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; min-inline-size: 0; margin: .9rem; padding: 1.2rem; border-radius: var(--r); }
   .demo-stage.col { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
@@ -123,6 +124,7 @@
     .docs-nav.is-expanded { translate: 0; }
     .docs-nav .sidebar-toggle { display: none; }
     .docs-top { display: flex; margin: .6rem .75rem 0; }
+    .docs-tools { display: none; }
     .docs-scrim { position: fixed; inset: 0; z-index: 45; background: var(--scrim); }
     body:has(.docs-nav.is-expanded) .docs-scrim { display: block; }
     .demo-stage { margin: .6rem; padding: .9rem; }
@@ -217,6 +219,7 @@
 <div class="backdrop" aria-hidden="true"></div>
 
 <aside class="sidebar docs-nav" id="nav" data-scrollspy data-autoclose aria-label="Documentación">
+  <div class="sidebar-body">
   <nav class="sidebar-group">
     <a class="sidebar-link glow-celeste" href="#inicio" data-tip="Inicio" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-home"/></svg></span><span class="sidebar-label">Inicio</span></a>
     <a class="sidebar-link glow-dulce" href="#fundamentos" data-tip="Fundamentos" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-droplet"/></svg></span><span class="sidebar-label">Fundamentos</span></a>
@@ -229,15 +232,15 @@
     <a class="sidebar-link glow-brasa" href="#feedback" data-tip="Feedback" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-bell"/></svg></span><span class="sidebar-label">Feedback</span></a>
     <a class="sidebar-link glow-yerba" href="#datos" data-tip="Datos" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-pie"/></svg></span><span class="sidebar-label">Datos</span></a>
     <a class="sidebar-link glow-celeste" href="#infra" data-tip="Infra" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-server"/></svg></span><span class="sidebar-label">Infra</span></a>
-    <a class="sidebar-link glow-malbec" href="#rarezas" data-tip="Rarezas" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-sparkles"/></svg></span><span class="sidebar-label">Rarezas</span></a>
+    <a class="sidebar-link glow-malbec" href="#extras" data-tip="Extras" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-sparkles"/></svg></span><span class="sidebar-label">Extras</span></a>
   </nav>
   <details class="sidebar-section" open>
     <summary>Acento</summary>
     <div class="tiles">
-      <button class="tile glow-celeste" type="button" data-accent="celeste" aria-pressed="true"><span class="orb"><svg class="icon"><use href="#i-flag"/></svg></span><span><strong>Celeste</strong><small>La bandera</small></span></button>
-      <button class="tile glow-yerba" type="button" data-accent="yerba" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-mate"/></svg></span><span><strong>Yerba</strong><small>Con palo</small></span></button>
-      <button class="tile glow-malbec" type="button" data-accent="malbec" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-droplet"/></svg></span><span><strong>Malbec</strong><small>Mendoza</small></span></button>
-      <button class="tile glow-dulce" type="button" data-accent="dulce" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-heart"/></svg></span><span><strong>Dulce</strong><small>De leche</small></span></button>
+      <button class="tile glow-celeste" type="button" data-accent="celeste" aria-pressed="true"><span class="orb"><svg class="icon"><use href="#i-flag"/></svg></span><span><strong>Celeste</strong><small>#74ACDF</small></span></button>
+      <button class="tile glow-yerba" type="button" data-accent="yerba" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-mate"/></svg></span><span><strong>Yerba</strong><small>#4FD18B</small></span></button>
+      <button class="tile glow-malbec" type="button" data-accent="malbec" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-droplet"/></svg></span><span><strong>Malbec</strong><small>#C56CF0</small></span></button>
+      <button class="tile glow-dulce" type="button" data-accent="dulce" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-heart"/></svg></span><span><strong>Dulce</strong><small>#E9A15F</small></span></button>
     </div>
   </details>
   <div class="sidebar-foot">
@@ -247,6 +250,7 @@
     </nav>
     <label class="sidebar-row">Modo noche <input type="checkbox" class="switch switch-sm" data-mode-toggle checked></label>
   </div>
+  </div>
   <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-label="Panel lateral" aria-expanded="false"><svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></button>
 </aside>
 <div class="docs-scrim" aria-hidden="true"></div>
@@ -254,8 +258,15 @@
 <header class="navbar docs-top">
   <button class="btn btn-ghost btn-icon" type="button" data-sidebar-toggle="#nav" aria-label="Abrir menú" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
   <a class="navbar-brand" href="#inicio"><span class="orb orb-xs glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span>Mate</a>
-  <div class="navbar-end"><button class="btn btn-ghost btn-icon" type="button" data-open="#palette" aria-label="Buscar"><svg class="icon"><use href="#i-search"/></svg></button></div>
+  <div class="navbar-end">
+    <button class="btn btn-ghost btn-icon" type="button" data-open="#palette" aria-label="Buscar"><svg class="icon"><use href="#i-search"/></svg></button>
+    <button class="btn btn-ghost btn-icon mode-btn" type="button" data-mode-toggle aria-pressed="true" aria-label="Modo noche"><svg class="icon i-moon"><use href="#i-moon"/></svg><svg class="icon i-sun"><use href="#i-sun"/></svg></button>
+  </div>
 </header>
+<div class="docs-tools glass-thick">
+  <button class="btn btn-ghost btn-sm" type="button" data-open="#palette"><svg class="icon"><use href="#i-search"/></svg>Buscar<span class="kbd">⌘K</span></button>
+  <button class="btn btn-ghost btn-sm btn-icon mode-btn" type="button" data-mode-toggle aria-pressed="true" aria-label="Modo noche"><svg class="icon i-moon"><use href="#i-moon"/></svg><svg class="icon i-sun"><use href="#i-sun"/></svg></button>
+</div>
 
 <main>
   <!-- ═══════════════════ Portada ═══════════════════ -->
@@ -267,11 +278,10 @@
         <span class="badge glow-celeste">v1.0</span>
       </div>
       <h1>Un framework de UI de vidrio esmerilado, con más de 70 componentes y cero dependencias.</h1>
-      <p class="lead">Lo que te da Bootstrap y lo que siempre terminás haciendo a mano: paleta de comandos, OTP, uptime, terminal, dock con lupa. Un CSS, un JS y atributos <code>data-*</code>. Vive en capas de cascada, así que convive con Tailwind sin pelearse.</p>
+      <p class="lead">Lo que trae Bootstrap y lo que siempre termina hecho a mano: paleta de comandos, OTP, uptime, terminal, dock con lupa. Un CSS, un JS y atributos <code>data-*</code>, en capas de cascada para convivir con Tailwind.</p>
       <div class="row">
         <a class="btn btn-solid btn-lg" href="#instalar">Instalar <svg class="icon"><use href="#i-arrow-right"/></svg></a>
         <a class="btn btn-lg" href="#acciones">Ver componentes</a>
-        <button class="btn btn-ghost" type="button" data-open="#palette"><svg class="icon"><use href="#i-search"/></svg>Buscar <span class="kbd">⌘K</span></button>
       </div>
       <dl class="hero-stats">
         <div><dt>Componentes</dt><dd>70+</dd></div>
@@ -325,10 +335,10 @@
       </div>
 
       <div class="tiles wide">
-        <button class="tile glow-celeste" type="button" data-toggle="button" aria-pressed="true"><span class="orb"><svg class="icon"><use href="#i-pin"/></svg></span><span><strong>Buenos Aires</strong><small>4 servicios</small></span></button>
-        <button class="tile glow-yerba" type="button" data-toggle="button" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-pin"/></svg></span><span><strong>São Paulo</strong><small>3 servicios</small></span></button>
-        <button class="tile glow-malbec" type="button" data-toggle="button" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-pin"/></svg></span><span><strong>Frankfurt</strong><small>5 servicios</small></span></button>
-        <button class="tile glow-dulce" type="button" data-toggle="button" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-pin"/></svg></span><span><strong>Miami</strong><small>2 servicios</small></span></button>
+        <button class="tile" type="button" data-toggle="button" aria-pressed="true"><span class="orb"><svg class="icon"><use href="#i-pin"/></svg></span><span><strong>Buenos Aires</strong><small>4 servicios</small></span></button>
+        <button class="tile" type="button" data-toggle="button" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-pin"/></svg></span><span><strong>São Paulo</strong><small>3 servicios</small></span></button>
+        <button class="tile" type="button" data-toggle="button" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-pin"/></svg></span><span><strong>Frankfurt</strong><small>5 servicios</small></span></button>
+        <button class="tile" type="button" data-toggle="button" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-pin"/></svg></span><span><strong>Miami</strong><small>2 servicios</small></span></button>
       </div>
       <p class="stage-note">Datos de ejemplo</p>
     </div>
@@ -338,7 +348,7 @@
   <section id="fundamentos" class="sec">
     <header class="sec-head">
       <span class="orb orb-lg glow-dulce"><svg class="icon"><use href="#i-droplet"/></svg></span>
-      <div><h2>Fundamentos</h2><p>Tokens en custom properties, colores con <code>light-dark()</code> y un solo concepto que lo une todo: la luz. Cada componente lee <code>--glow</code>.</p></div>
+      <div><h2>Fundamentos</h2><p>Tokens en custom properties, colores con <code>light-dark()</code> y un concepto central: la luz. Cada componente lee <code>--glow</code>, y <code>--glow-k</code> regula cuánta escapa.</p></div>
     </header>
     <div class="demos">
       <article class="demo wide" data-nocode>
@@ -374,7 +384,7 @@
       </article>
 
       <article class="demo">
-        <div class="demo-head"><h3>Orbes y luz</h3><p>La esfera del video: oscura, con la luz saliendo desde abajo. El color lo pone cualquier clase <code>glow-*</code>.</p></div>
+        <div class="demo-head"><h3>Orbes y luz</h3><p>Una esfera oscura con la luz saliendo desde abajo. El color lo pone cualquier clase <code>glow-*</code>.</p></div>
         <div class="demo-stage col">
           <div class="row">
             <span class="orb glow-celeste"><svg class="icon"><use href="#i-home"/></svg></span>
@@ -415,11 +425,11 @@
       </article>
 
       <article class="demo">
-        <div class="demo-head"><h3>Tipografía</h3><p>Outfit para títulos, Inter para leer y JetBrains Mono para código. Cambialas con tres tokens.</p></div>
+        <div class="demo-head"><h3>Tipografía</h3><p>Geist para títulos y texto, Geist Mono para código. Se cambian con tres tokens.</p></div>
         <div class="demo-stage col">
-          <p class="display flush" style="font-size:var(--text-3xl); line-height:1.05; font-weight:600">Vidrio con buena letra</p>
-          <p class="lead flush">Inter para leer de corrido, con <mark>resaltado</mark>, <a href="#fundamentos">enlaces</a> y <code>código</code>.</p>
-          <p class="mono small faint flush">JetBrains Mono · 0123456789 → ≠ ≈</p>
+          <p class="display flush" style="font-size:var(--text-3xl); line-height:1.05; font-weight:600; letter-spacing:-.035em">Interfaces que se leen</p>
+          <p class="lead flush">Texto de lectura con <mark>resaltado</mark>, <a href="#fundamentos">enlaces</a> y <code>código</code> en línea.</p>
+          <p class="mono small faint flush">Geist Mono · 0123456789 · { id: 42 }</p>
           <p class="small flush">Atajo: <kbd class="kbd">⌘</kbd> <kbd class="kbd">K</kbd></p>
         </div>
       </article>
@@ -430,7 +440,7 @@
   <section id="acciones" class="sec">
     <header class="sec-head">
       <span class="orb orb-lg glow-sol"><svg class="icon"><use href="#i-bolt"/></svg></span>
-      <div><h2>Acciones</h2><p>Botones, grupos, controles segmentados y todo lo que se aprieta. Con resortes de verdad donde el navegador soporta <code>linear()</code>.</p></div>
+      <div><h2>Acciones</h2><p>Botones, grupos y controles segmentados. Las transiciones usan un resorte con <code>linear()</code> donde el navegador lo soporta.</p></div>
     </header>
     <div class="demos">
       <article class="demo">
@@ -468,7 +478,7 @@
       </article>
 
       <article class="demo">
-        <div class="demo-head"><h3>Orbes en un pozo</h3><p>La columna del sidebar del video, suelta. Pasá el mouse: el tooltip sale a la derecha.</p></div>
+        <div class="demo-head"><h3>Orbes en un pozo</h3><p>La columna del sidebar, suelta. Al pasar el mouse, el tooltip sale a la derecha.</p></div>
         <div class="demo-stage scene center" style="gap:1.5rem">
           <div class="well">
             <button class="orb glow-celeste" type="button" data-tip="Inicio" data-tip-pos="right" aria-label="Inicio"><svg class="icon"><use href="#i-home"/></svg></button>
@@ -588,7 +598,7 @@
       </article>
 
       <article class="demo">
-        <div class="demo-head"><h3>Checks, radios y switches</h3><p>El switch es el del video: perilla blanca, carril hundido y luz cuando se prende.</p></div>
+        <div class="demo-head"><h3>Checks, radios y switches</h3><p>Perilla blanca sobre un carril hundido que se ilumina al activarse.</p></div>
         <div class="demo-stage col">
           <label class="choice"><input type="checkbox" class="check" checked> Avisarme por email</label>
           <label class="choice"><input type="checkbox" class="check"> <span>Avisarme por Telegram<small>Necesitás vincular el bot</small></span></label>
@@ -693,11 +703,11 @@
   <section id="navegacion" class="sec">
     <header class="sec-head">
       <span class="orb orb-lg glow-malbec"><svg class="icon"><use href="#i-compass"/></svg></span>
-      <div><h2>Navegación</h2><p>Del sidebar del video a la barra de pestañas del celular, pasando por menús contextuales y un dock con lupa hecho sólo con <code>:has()</code>.</p></div>
+      <div><h2>Navegación</h2><p>Del sidebar de orbes a la barra de pestañas del celular, pasando por menús contextuales y un dock con lupa hecho sólo con <code>:has()</code>.</p></div>
     </header>
     <div class="demos">
       <article class="demo wide">
-        <div class="demo-head"><h3>Sidebar de vidrio</h3><p>El del video con nuestro toque: riel de orbes que se abre en panel, tooltips cuando está cerrado, pozos para agrupar, baldosas desplegables y el switch de modo noche. El menú de esta página es este mismo componente.</p></div>
+        <div class="demo-head"><h3>Sidebar de vidrio</h3><p>Riel de orbes que se abre en panel, con tooltips cuando está cerrado, pozos para agrupar, baldosas desplegables y modo noche. Si el panel no entra en la pantalla, scrollea <code>.sidebar-body</code>. El menú de esta página es este mismo componente.</p></div>
         <div class="demo-stage scene" style="min-block-size:42rem; align-items:stretch; padding-block:1.5rem">
           <aside class="sidebar is-expanded" aria-label="Panel de ejemplo">
             <nav class="sidebar-group">
@@ -1022,7 +1032,7 @@
   <section id="feedback" class="sec">
     <header class="sec-head">
       <span class="orb orb-lg glow-brasa"><svg class="icon"><use href="#i-bell"/></svg></span>
-      <div><h2>Feedback</h2><p>Avisos, insignias, progreso y esperas. El color siempre dice lo mismo: yerba anda, sol ojo, brasa se rompió.</p></div>
+      <div><h2>Feedback</h2><p>Avisos, insignias, progreso y estados de carga. El color siempre significa lo mismo: yerba es éxito, sol es aviso y brasa es error.</p></div>
     </header>
     <div class="demos">
       <article class="demo wide">
@@ -1102,12 +1112,12 @@
       </article>
 
       <article class="demo">
-        <div class="demo-head"><h3>Estado vacío</h3><p>Para cuando no hay nada que mostrar, que también es una buena noticia.</p></div>
+        <div class="demo-head"><h3>Estado vacío</h3><p>Para listas y paneles sin datos, con una acción para seguir.</p></div>
         <div class="demo-stage col fill">
           <div class="empty">
             <span class="orb orb-lg glow-yerba"><svg class="icon"><use href="#i-check-circle"/></svg></span>
             <h4>Todo tranquilo</h4>
-            <p>No hay alertas abiertas. Andá a cebarte un mate.</p>
+            <p>No hay alertas abiertas en los últimos 7 días.</p>
             <button class="btn btn-sm" type="button">Ver historial</button>
           </div>
         </div>
@@ -1119,7 +1129,7 @@
   <section id="datos" class="sec">
     <header class="sec-head">
       <span class="orb orb-lg glow-yerba"><svg class="icon"><use href="#i-pie"/></svg></span>
-      <div><h2>Datos</h2><p>Tarjetas, listas, tablas que se ordenan, calendario, carrusel y las baldosas del video.</p></div>
+      <div><h2>Datos</h2><p>Tarjetas, listas, tablas que se ordenan, calendario, carrusel y baldosas.</p></div>
     </header>
     <div class="demos">
       <article class="demo">
@@ -1155,7 +1165,7 @@
       </article>
 
       <article class="demo">
-        <div class="demo-head"><h3>Baldosas</h3><p>Los "ambientes" del video: orbe con luz, título y detalle. Se aprietan y se quedan prendidas.</p></div>
+        <div class="demo-head"><h3>Baldosas</h3><p>Orbe con luz, título y detalle. Funcionan como botones de alternar.</p></div>
         <div class="demo-stage scene col fill" style="justify-content:center">
           <div class="tiles">
             <button class="tile glow-malbec" type="button" data-toggle="button" aria-pressed="true"><span class="orb"><svg class="icon"><use href="#i-moon"/></svg></span><span><strong>Dormitorio</strong><small>3 equipos</small></span></button>
@@ -1298,7 +1308,7 @@
   <section id="infra" class="sec">
     <header class="sec-head">
       <span class="orb orb-lg glow-celeste"><svg class="icon"><use href="#i-server"/></svg></span>
-      <div><h2>Infra</h2><p>Nuestro toque: lo que usamos todos los días para mirar servidores y que ningún framework trae. Uptime, medidores, gauge, sparklines, latencia y terminal.</p></div>
+      <div><h2>Infra</h2><p>Componentes para paneles de monitoreo que otros frameworks no traen: uptime, medidores, gauge, sparklines, latencia y terminal.</p></div>
     </header>
     <div class="demos">
       <article class="demo wide">
@@ -1349,7 +1359,7 @@
       </article>
 
       <article class="demo wide">
-        <div class="demo-head"><h3>Terminal</h3><p>Siempre de noche, aunque la página esté de día. Colores por nivel de log y cursor que titila.</p></div>
+        <div class="demo-head"><h3>Terminal</h3><p>Siempre oscura, aunque la página esté en modo día. Colores por nivel de log y cursor animado.</p></div>
         <div class="demo-stage col fill">
           <div class="terminal">
             <div class="terminal-bar"><i></i><i></i><i></i><span>root@bsas-01 · journalctl</span></div>
@@ -1381,11 +1391,11 @@
     </div>
   </section>
 
-  <!-- ═══════════════════ Rarezas ═══════════════════ -->
-  <section id="rarezas" class="sec">
+  <!-- ═══════════════════ Extras ═══════════════════ -->
+  <section id="extras" class="sec">
     <header class="sec-head">
       <span class="orb orb-lg glow-malbec"><svg class="icon"><use href="#i-sparkles"/></svg></span>
-      <div><h2>Rarezas</h2><p>Los componentes que casi nunca están en un framework y que siempre terminás buscando en CodePen.</p></div>
+      <div><h2>Extras</h2><p>Componentes que pocos frameworks incluyen y que suelen terminar hechos a mano: marquesina, comparador, pila de notificaciones, reflejo y cinta.</p></div>
     </header>
     <div class="demos">
       <article class="demo wide">
@@ -1444,10 +1454,10 @@
       </article>
 
       <article class="demo">
-        <div class="demo-head"><h3>El cebador</h3><p>Un loader con forma de mate, vapor incluido. Para las esperas largas, que se hacen más cortas con un amargo.</p></div>
+        <div class="demo-head"><h3>Loader de marca</h3><p>Un indicador de carga con forma de mate y vapor animado, para esperas largas. Se detiene con <code>prefers-reduced-motion</code>.</p></div>
         <div class="demo-stage col center" style="gap:1.25rem; padding-block:2rem">
           <div class="loader-mate" role="status" aria-label="Cebando"><i class="steam"></i><i class="steam"></i><i class="steam"></i><i class="bombilla"></i><i class="gourd"></i></div>
-          <p class="shimmer-text flush">Cebando el próximo deploy…</p>
+          <p class="shimmer-text flush">Preparando el deploy…</p>
         </div>
       </article>
 
@@ -1472,7 +1482,7 @@
   <section id="personalizar" class="sec">
     <header class="sec-head">
       <span class="orb orb-lg glow-sol"><svg class="icon"><use href="#i-wand"/></svg></span>
-      <div><h2>Hacelo tuyo</h2><p>Todo es un token. Mové los controles: cambia la página entera, no sólo esta caja. Abajo tenés el CSS listo para copiar.</p></div>
+      <div><h2>Hacelo tuyo</h2><p>Todo es un token. Los controles cambian la página entera, no sólo esta caja, y abajo queda el CSS listo para copiar.</p></div>
     </header>
     <div class="pg glass">
       <div class="stack" style="--gap:1.25rem">
@@ -1492,13 +1502,18 @@
           <input type="range" class="range" id="pg-blur" min="0" max="48" value="22" data-suffix="px">
         </div>
         <div class="field">
-          <div class="range-head"><label class="label" for="pg-sat">Saturación detrás del vidrio</label><output for="pg-sat">170%</output></div>
-          <input type="range" class="range" id="pg-sat" min="100" max="260" value="170" data-suffix="%">
+          <div class="range-head"><label class="label" for="pg-sat">Saturación detrás del vidrio</label><output for="pg-sat">160%</output></div>
+          <input type="range" class="range" id="pg-sat" min="100" max="260" value="160" data-suffix="%">
         </div>
         <div class="field">
-          <div class="range-head"><label class="label" for="pg-radius">Radio de las esquinas</label><output for="pg-radius">26px</output></div>
-          <input type="range" class="range" id="pg-radius" min="6" max="40" value="26" data-suffix="px">
+          <div class="range-head"><label class="label" for="pg-radius">Radio de las esquinas</label><output for="pg-radius">16px</output></div>
+          <input type="range" class="range" id="pg-radius" min="4" max="32" value="16" data-suffix="px">
         </div>
+        <div class="field">
+          <div class="range-head"><label class="label" for="pg-glow">Intensidad de la luz</label><output for="pg-glow">60%</output></div>
+          <input type="range" class="range" id="pg-glow" min="0" max="100" value="60" data-suffix="%">
+        </div>
+        <label class="choice"><input type="checkbox" class="switch" id="pg-pill"> Controles en píldora</label>
         <label class="choice"><input type="checkbox" class="switch" data-mode-toggle checked> Modo noche</label>
         <label class="choice"><input type="checkbox" class="switch" id="pg-glass"> Vidrio apagado</label>
         <button class="btn btn-sm" type="button" id="pg-reset" style="align-self:flex-start"><svg class="icon"><use href="#i-refresh"/></svg>Restablecer</button>
@@ -1536,7 +1551,7 @@
   <section id="instalar" class="sec">
     <header class="sec-head">
       <span class="orb orb-lg glow-brasa"><svg class="icon"><use href="#i-download"/></svg></span>
-      <div><h2>Instalar</h2><p>Dos archivos y un atributo. Sin npm, sin build, sin dependencias. Si después querés tocar el código fuente, el build es un script de Node de 50 líneas.</p></div>
+      <div><h2>Instalar</h2><p>Dos archivos y un atributo. Sin npm, sin build y sin dependencias. Para modificar el código fuente, el build es un script de Node de unas 50 líneas.</p></div>
     </header>
     <div class="cols" style="--cols:3">
       <div class="glass pad stack" style="--gap:.8rem">
@@ -1583,7 +1598,7 @@ Mate.open('#mi-dialogo')</pre>
                 <tr><td><code>data-tip</code> · <code>data-tip-pos</code></td><td>Tooltip sin JS, arriba, a la derecha, abajo o a la izquierda.</td></tr>
                 <tr><td><code>data-toast='{…}'</code></td><td>Muestra un toast con <code>title</code>, <code>body</code>, <code>glow</code>, <code>icon</code> y <code>timeout</code>.</td></tr>
                 <tr><td><code>data-copy</code> · <code>data-copy-target</code></td><td>Copia un texto o el contenido de otro elemento, y avisa.</td></tr>
-                <tr><td><code>data-mode="day|night|auto"</code></td><td>Modo del documento o de un subárbol.</td></tr>
+                <tr><td><code>data-mode="day|night|auto"</code></td><td>Modo del documento o de un subárbol. <code>auto</code> sigue al <code>data-theme</code> del <code>&lt;html&gt;</code> si existe, o al sistema.</td></tr>
                 <tr><td><code>data-mode-toggle</code></td><td>En un checkbox o botón: alterna día y noche.</td></tr>
                 <tr><td><code>data-accent="yerba"</code></td><td>Cambia el acento global (botón o radio).</td></tr>
                 <tr><td><code>data-glass="off"</code></td><td>Vidrio sólido en ese subárbol.</td></tr>
@@ -1611,6 +1626,7 @@ Mate.open('#mi-dialogo')</pre>
             <dt><code>Mate.open(el)</code></dt><dd>Abre lo que sea, como <code>data-open</code>.</dd>
             <dt><code>Mate.close(el)</code></dt><dd>Lo cierra.</dd>
             <dt><code>Mate.mode(m)</code></dt><dd><code>'day'</code>, <code>'night'</code> o <code>'auto'</code>. Sin argumento, lo lee.</dd>
+            <dt><code>Mate.scheme()</code></dt><dd>El modo que se ve: <code>'day'</code> o <code>'night'</code>, con <code>auto</code> resuelto.</dd>
             <dt><code>Mate.accent(c)</code></dt><dd>Nombre de la paleta o cualquier color CSS.</dd>
             <dt><code>Mate.sidebar(el, v)</code></dt><dd>Abre, cierra o alterna.</dd>
             <dt><code>Mate.place(f, a)</code></dt><dd>Posiciona algo flotante junto a un ancla.</dd>
@@ -1639,7 +1655,7 @@ Mate.open('#mi-dialogo')</pre>
   <footer class="foot">
     <div class="row spread">
       <div class="row"><span class="orb orb-sm glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span><span><strong>Mate 1.0</strong> <span class="faint">· MIT</span></span></div>
-      <p class="small faint flush">Hecho en Argentina. El vidrio es mate y el mate, amargo.</p>
+      <p class="small faint flush">Hecho en Argentina.</p>
     </div>
   </footer>
 </main>
@@ -1777,33 +1793,39 @@ Mate.open('#mi-dialogo')</pre>
   const blur = $('pg-blur');
   const sat = $('pg-sat');
   const rad = $('pg-radius');
+  const glow = $('pg-glow');
+  const pill = $('pg-pill');
   const glassOff = $('pg-glass');
   const out = $('pg-css');
-  const defaults = { blur: 22, sat: 170, rad: 26 };
+  const defaults = { blur: 22, sat: 160, rad: 16, glow: 60 };
   const named = ['celeste', 'yerba', 'sol', 'brasa', 'malbec', 'dulce'];
+  const props = ['--blur', '--sat', '--glow-k', '--r-xl', '--r-lg', '--r', '--r-sm', '--r-xs', '--r-control'];
   function apply() {
     const r = +rad.value;
-    rs.setProperty('--blur', blur.value + 'px');
-    rs.setProperty('--sat', sat.value + '%');
-    rs.setProperty('--r-lg', r + 'px');
-    rs.setProperty('--r', Math.round(r * .7) + 'px');
-    rs.setProperty('--r-sm', Math.round(r * .46) + 'px');
-    rs.setProperty('--r-xl', Math.round(r * 1.3) + 'px');
+    const v = {
+      '--blur': blur.value + 'px',
+      '--sat': sat.value + '%',
+      '--glow-k': String(+glow.value / 100),
+      '--r-xl': Math.round(r * 1.5) + 'px',
+      '--r-lg': r + 'px',
+      '--r': Math.round(r * .75) + 'px',
+      '--r-sm': Math.round(r * .5) + 'px',
+      '--r-xs': Math.round(r * .375) + 'px',
+      '--r-control': pill.checked ? '999px' : Math.round(r * .625) + 'px',
+    };
+    props.forEach((k) => rs.setProperty(k, v[k]));
     if (glassOff.checked) document.documentElement.dataset.glass = 'off';
     else delete document.documentElement.dataset.glass;
     const acc = Mate.accent();
+    const html = [];
+    if (Mate.mode() === 'day') html.push('data-mode="day"');
+    if (glassOff.checked) html.push('data-glass="off"');
     const css = [
       ':root {',
       `  --accent: ${named.includes(acc) ? `var(--${acc})` : acc};`,
-      `  --blur: ${blur.value}px;`,
-      `  --sat: ${sat.value}%;`,
-      `  --r-xl: ${Math.round(r * 1.3)}px;`,
-      `  --r-lg: ${r}px;`,
-      `  --r: ${Math.round(r * .7)}px;`,
-      `  --r-sm: ${Math.round(r * .46)}px;`,
+      ...props.map((k) => `  ${k}: ${v[k]};`),
       '}',
-      Mate.mode() === 'day' ? '\n/* y en el html */\n<html data-mode="day">' : '',
-      glassOff.checked ? (Mate.mode() === 'day' ? '' : '\n/* y en el html */') + '\n<html data-glass="off">' : '',
+      html.length ? `\n/* y en el html */\n<html ${html.join(' ')}>` : '',
     ].join('\n').trim();
     out.textContent = css;
     out.innerHTML = window.__docs.esc(css)
@@ -1811,15 +1833,16 @@ Mate.open('#mi-dialogo')</pre>
       .replace(/(\/\*.*?\*\/)/g, '<span class="t-com">$1</span>');
     document.querySelector('#personalizar [data-copy]').dataset.copy = css;
   }
-  [blur, sat, rad, glassOff].forEach((el) => el.addEventListener('input', apply));
-  glassOff.addEventListener('change', apply);
+  [blur, sat, rad, glow].forEach((el) => el.addEventListener('input', apply));
+  [pill, glassOff].forEach((el) => el.addEventListener('change', apply));
   document.addEventListener('mate:accent', apply);
   document.addEventListener('mate:mode', apply);
   $('pg-reset').addEventListener('click', () => {
-    blur.value = defaults.blur; sat.value = defaults.sat; rad.value = defaults.rad; glassOff.checked = false;
-    ['--blur', '--sat', '--r-lg', '--r', '--r-sm', '--r-xl'].forEach((p) => rs.removeProperty(p));
+    blur.value = defaults.blur; sat.value = defaults.sat; rad.value = defaults.rad; glow.value = defaults.glow;
+    pill.checked = false; glassOff.checked = false;
+    props.forEach((p) => rs.removeProperty(p));
     Mate.accent('celeste');
-    Mate.mode('night');
+    Mate.mode('auto');
     Mate.init(document.getElementById('personalizar'));
     apply();
   });

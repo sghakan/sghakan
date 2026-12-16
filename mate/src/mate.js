@@ -76,13 +76,26 @@
     }
     return root.dataset.mode || 'night';
   }
+  /* El modo que se ve: 'auto' sigue al data-theme del <html> (lo ponen muchos
+     visores y CMS) y, si no hay, a la preferencia del sistema. */
+  const prefersDay = global.matchMedia?.('(prefers-color-scheme: light)');
+  function scheme() {
+    const m = mode();
+    if (m !== 'auto') return m === 'day' ? 'day' : 'night';
+    const t = root.dataset.theme;
+    if (t === 'light' || t === 'dark') return t === 'light' ? 'day' : 'night';
+    return prefersDay?.matches ? 'day' : 'night';
+  }
   function syncMode() {
-    const night = mode() !== 'day';
+    const night = scheme() === 'night';
     $$('input[data-mode-toggle]').forEach((i) => { i.checked = night; });
     $$('button[data-mode-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(night)));
+    root.dataset.scheme = night ? 'night' : 'day';
   }
   on('change', 'input[data-mode-toggle]', (e, i) => mode(i.checked ? 'night' : 'day'));
-  on('click', 'button[data-mode-toggle]', () => mode(mode() === 'day' ? 'night' : 'day'));
+  on('click', 'button[data-mode-toggle]', () => mode(scheme() === 'day' ? 'night' : 'day'));
+  prefersDay?.addEventListener?.('change', syncMode);
+  if (global.MutationObserver) new MutationObserver(syncMode).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 
   /* ══ Acento ═════════════════════════════════════════════
      Mate.accent('yerba') o cualquier color CSS. [data-accent="malbec"] en un botón. */
@@ -821,7 +834,7 @@
   }
   d.fonts?.ready.then(() => $$('.segmented, [role="tablist"]').forEach(indicate));
 
-  const Mate = { version: VERSION, t: T, init, open, close, toast, mode, accent, sidebar, place, $, $$ };
+  const Mate = { version: VERSION, t: T, init, open, close, toast, mode, scheme, accent, sidebar, place, $, $$ };
   global.Mate = Mate;
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', () => init());
   else init();
