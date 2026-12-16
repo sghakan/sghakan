@@ -34,7 +34,7 @@
   /* Sólido: toma el color de --glow y lo deja escapar por abajo */
   .btn-solid {
     border-color: color-mix(in oklab, var(--glow) 70%, white 10%);
-    color: var(--on-accent);
+    color: var(--on-glow);
     font-weight: 600;
     background:
       linear-gradient(to bottom, rgb(255 255 255 / .16), transparent 60%),
@@ -59,7 +59,7 @@
 
   /* Tinte: vidrio con un poco del color */
   .btn-tint {
-    color: color-mix(in oklab, var(--glow), var(--ink) 25%);
+    color: light-dark(color-mix(in oklab, var(--glow), var(--ink) 25%), color-mix(in oklab, var(--glow), var(--ink) 38%));
     border-color: color-mix(in oklab, var(--glow) 35%, transparent);
     background: color-mix(in oklab, var(--glow) 16%, transparent);
   }
@@ -82,7 +82,7 @@
     box-shadow: none;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-    color: var(--glow);
+    color: light-dark(color-mix(in oklab, var(--glow), black 8%), color-mix(in oklab, var(--glow), white 35%));
   }
   .btn-link:hover { background: none; text-decoration: underline; text-underline-offset: .25em; }
 
@@ -113,7 +113,7 @@
     border-color: var(--ink) transparent var(--ink) var(--ink);
     animation: mate-spin .7s linear infinite;
   }
-  .btn-solid[aria-busy="true"]::after { border-color: var(--on-accent) transparent var(--on-accent) var(--on-accent); }
+  .btn-solid[aria-busy="true"]::after { border-color: var(--on-glow) transparent var(--on-glow) var(--on-glow); }
 
   /* ── Grupo de botones ──────────────────────────────────── */
   .btn-group {

@@ -376,7 +376,7 @@
   .step.is-done { color: var(--ink-2); }
   .step.is-done::before {
     content: "✓";
-    color: var(--on-accent);
+    color: var(--on-glow);
     background: radial-gradient(100% 80% at 50% 0%, rgb(255 255 255 / .4), transparent 60%), var(--glow);
     border-color: transparent;
   }

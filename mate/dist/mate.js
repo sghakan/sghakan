@@ -63,7 +63,9 @@
   const svg = (p) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`;
   const iconFor = (name) => (P[name] ? svg(P[name]) : `<svg class="icon" aria-hidden="true"><use href="#i-${esc(name)}"/></svg>`);
 
-  const NAMED = ['celeste', 'yerba', 'sol', 'brasa', 'malbec', 'dulce', 'humo', 'accent', 'success', 'warning', 'danger', 'info'];
+  const NAMED = ['azul', 'celeste', 'yerba', 'sol', 'brasa', 'malbec', 'dulce', 'humo', 'accent', 'success', 'warning', 'danger', 'info'];
+  /* Para navegadores sin colores relativos: texto oscuro sobre los acentos claros */
+  const LIGHT = ['celeste', 'yerba', 'sol', 'brasa', 'malbec', 'dulce', 'humo'];
   const colorVar = (c) => (NAMED.includes(c) ? `var(--${c})` : c);
 
   /* ══ Modo día / noche ═══════════════════════════════════ */
@@ -102,6 +104,7 @@
   function accent(next) {
     if (next) {
       root.style.setProperty('--accent', colorVar(next));
+      root.style.setProperty('--on-accent', LIGHT.includes(next) ? '#0b0f17' : '#fff');
       root.dataset.accent = next;
       if (persist()) store.set('accent', next);
       $$('[data-accent]').forEach((b) => {
@@ -110,7 +113,7 @@
       });
       emit(root, 'accent', { accent: next });
     }
-    return root.dataset.accent || 'celeste';
+    return root.dataset.accent || 'azul';
   }
   on('click', '[data-accent]:not(input)', (e, b) => accent(b.dataset.accent));
   on('change', 'input[data-accent]', (e, i) => i.checked && accent(i.dataset.accent));

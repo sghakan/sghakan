@@ -35,16 +35,19 @@ La fuente sugerida es Geist, con Geist Mono para código (las dos están en Goog
 
 ## Conceptos
 
-**Luz.** Cada componente lee `--glow`. Las clases `glow-celeste`, `glow-yerba`, `glow-sol`, `glow-brasa`, `glow-malbec`, `glow-dulce`, `glow-accent` y `glow-none` la cambian en cualquier elemento y sus hijos. `--glow-k` regula cuánta luz escapa de orbes, botones y barras: `0` es sobrio, `1` es expresivo, y el valor por defecto es `.6`.
+**Luz.** Cada componente lee `--glow`. Las clases `glow-azul`, `glow-celeste`, `glow-yerba`, `glow-sol`, `glow-brasa`, `glow-malbec`, `glow-dulce`, `glow-accent` y `glow-none` la cambian en cualquier elemento y sus hijos. `--glow-k` regula cuánta luz escapa de orbes, botones y barras: `0` es sobrio, `1` es expresivo, y el valor por defecto es `.6`.
 
 | Token | Color | Uso |
 |---|---|---|
-| `--celeste` | `#74acdf` | acento por defecto, info |
+| `--azul` | `#2d6ae6` | acento por defecto |
+| `--celeste` | `#74acdf` | info |
 | `--yerba` | `#4fd18b` | éxito |
 | `--sol` | `#f6b40e` | aviso |
 | `--brasa` | `#ff5a4c` | peligro |
 | `--malbec` | `#c56cf0` | acento alternativo |
 | `--dulce` | `#e9a15f` | cálido |
+
+**Texto sobre luz.** Botones sólidos, badges, checks, pasos y el día elegido del calendario eligen solos el color del texto según la luz que tienen de fondo: blanco sobre el azul, casi negro sobre los tonos claros. En navegadores sin colores relativos de CSS se usa `--on-accent`, que `Mate.accent()` ajusta al cambiar de acento.
 
 **Modo.** `data-mode="night|day|auto"` en `<html>` o en cualquier contenedor. Los colores usan `light-dark()`, así que cambiar de modo es cambiar `color-scheme`, y un subárbol puede estar de día dentro de una página de noche. En `auto`, si el `<html>` tiene `data-theme="light|dark"` (lo ponen muchos visores y CMS), Mate lo sigue; si no, sigue al sistema.
 

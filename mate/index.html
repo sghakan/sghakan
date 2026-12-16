@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="dist/mate.css">
+<script>/* una sola vez: quien había elegido celeste antes del cambio vuelve al azul por defecto */ try { if (!localStorage.getItem('mate:v12')) { if (localStorage.getItem('mate:accent') === 'celeste') localStorage.removeItem('mate:accent'); localStorage.setItem('mate:v12', '1'); } } catch (e) {}</script>
 <style>
   /* Estilos propios de la documentación (no son parte de Mate) */
   html { scroll-padding-top: 1.25rem; }
@@ -49,7 +50,7 @@
   .scene::before {
     content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
     background:
-      radial-gradient(34% 46% at 16% 24%, color-mix(in oklab, var(--celeste) 42%, transparent), transparent 70%),
+      radial-gradient(34% 46% at 16% 24%, color-mix(in oklab, var(--accent) 40%, transparent), transparent 70%),
       radial-gradient(30% 40% at 86% 20%, color-mix(in oklab, var(--humo) 30%, transparent), transparent 70%),
       radial-gradient(34% 46% at 70% 90%, color-mix(in oklab, var(--malbec) 26%, transparent), transparent 70%),
       repeating-linear-gradient(90deg, light-dark(rgb(14 18 25 / .04), rgb(255 255 255 / .035)) 0 1px, transparent 1px 40px),
@@ -221,7 +222,7 @@
 <aside class="sidebar docs-nav" id="nav" data-scrollspy data-autoclose aria-label="Documentación">
   <div class="sidebar-body">
   <nav class="sidebar-group">
-    <a class="sidebar-link glow-celeste" href="#inicio" data-tip="Inicio" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-home"/></svg></span><span class="sidebar-label">Inicio</span></a>
+    <a class="sidebar-link glow-accent" href="#inicio" data-tip="Inicio" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-home"/></svg></span><span class="sidebar-label">Inicio</span></a>
     <a class="sidebar-link glow-dulce" href="#fundamentos" data-tip="Fundamentos" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-droplet"/></svg></span><span class="sidebar-label">Fundamentos</span></a>
     <a class="sidebar-link glow-sol" href="#acciones" data-tip="Acciones" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-bolt"/></svg></span><span class="sidebar-label">Acciones</span></a>
     <a class="sidebar-link glow-celeste" href="#formularios" data-tip="Formularios" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-pencil"/></svg></span><span class="sidebar-label">Formularios</span></a>
@@ -237,10 +238,10 @@
   <details class="sidebar-section" open>
     <summary>Acento</summary>
     <div class="tiles">
-      <button class="tile glow-celeste" type="button" data-accent="celeste" aria-pressed="true"><span class="orb"><svg class="icon"><use href="#i-flag"/></svg></span><span><strong>Celeste</strong><small>#74ACDF</small></span></button>
+      <button class="tile glow-azul" type="button" data-accent="azul" aria-pressed="true"><span class="orb"><svg class="icon"><use href="#i-droplet"/></svg></span><span><strong>Azul</strong><small>#2D6AE6</small></span></button>
+      <button class="tile glow-celeste" type="button" data-accent="celeste" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-flag"/></svg></span><span><strong>Celeste</strong><small>#74ACDF</small></span></button>
       <button class="tile glow-yerba" type="button" data-accent="yerba" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-mate"/></svg></span><span><strong>Yerba</strong><small>#4FD18B</small></span></button>
-      <button class="tile glow-malbec" type="button" data-accent="malbec" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-droplet"/></svg></span><span><strong>Malbec</strong><small>#C56CF0</small></span></button>
-      <button class="tile glow-dulce" type="button" data-accent="dulce" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-heart"/></svg></span><span><strong>Dulce</strong><small>#E9A15F</small></span></button>
+      <button class="tile glow-malbec" type="button" data-accent="malbec" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-heart"/></svg></span><span><strong>Malbec</strong><small>#C56CF0</small></span></button>
     </div>
   </details>
   <div class="sidebar-foot">
@@ -257,7 +258,7 @@
 
 <header class="navbar docs-top">
   <button class="btn btn-ghost btn-icon" type="button" data-sidebar-toggle="#nav" aria-label="Abrir menú" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
-  <a class="navbar-brand" href="#inicio"><span class="orb orb-xs glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span>Mate</a>
+  <a class="navbar-brand" href="#inicio"><span class="orb orb-xs glow-accent"><svg class="icon"><use href="#i-mate"/></svg></span>Mate</a>
   <div class="navbar-end">
     <button class="btn btn-ghost btn-icon" type="button" data-open="#palette" aria-label="Buscar"><svg class="icon"><use href="#i-search"/></svg></button>
     <button class="btn btn-ghost btn-icon mode-btn" type="button" data-mode-toggle aria-pressed="true" aria-label="Modo noche"><svg class="icon i-moon"><use href="#i-moon"/></svg><svg class="icon i-sun"><use href="#i-sun"/></svg></button>
@@ -273,9 +274,9 @@
   <section id="inicio" class="hero">
     <div>
       <div class="brand">
-        <span class="orb orb-lg glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span>
+        <span class="orb orb-lg glow-accent"><svg class="icon"><use href="#i-mate"/></svg></span>
         <span class="brand-name">Mate</span>
-        <span class="badge glow-celeste">v1.0</span>
+        <span class="badge glow-accent">v1.0</span>
       </div>
       <h1>Un framework de UI de vidrio esmerilado, con más de 70 componentes y cero dependencias.</h1>
       <p class="lead">Lo que trae Bootstrap y lo que siempre termina hecho a mano: paleta de comandos, OTP, uptime, terminal, dock con lupa. Un CSS, un JS y atributos <code>data-*</code>, en capas de cascada para convivir con Tailwind.</p>
@@ -352,10 +353,11 @@
     </header>
     <div class="demos">
       <article class="demo wide" data-nocode>
-        <div class="demo-head"><h3>Paleta</h3><p>Seis luces con nombre propio y alias semánticos. Cambiás <code>--accent</code> y todo el sistema la sigue.</p></div>
+        <div class="demo-head"><h3>Paleta</h3><p>Siete luces con nombre propio y alias semánticos. El texto sobre cada una se elige solo: blanco sobre azul, oscuro sobre los tonos claros. Cambiás <code>--accent</code> y todo el sistema la sigue.</p></div>
         <div class="demo-stage">
           <div class="palette-grid">
-            <div class="swatch-card glow-celeste"><span class="orb"></span><div><strong>Celeste</strong><code>--celeste</code><small>#74ACDF · accent, info</small></div></div>
+            <div class="swatch-card glow-azul"><span class="orb"></span><div><strong>Azul</strong><code>--azul</code><small>#2D6AE6 · accent</small></div></div>
+            <div class="swatch-card glow-celeste"><span class="orb"></span><div><strong>Celeste</strong><code>--celeste</code><small>#74ACDF · info</small></div></div>
             <div class="swatch-card glow-yerba"><span class="orb"></span><div><strong>Yerba</strong><code>--yerba</code><small>#4FD18B · success</small></div></div>
             <div class="swatch-card glow-sol"><span class="orb"></span><div><strong>Sol</strong><code>--sol</code><small>#F6B40E · warning</small></div></div>
             <div class="swatch-card glow-brasa"><span class="orb"></span><div><strong>Brasa</strong><code>--brasa</code><small>#FF5A4C · danger</small></div></div>
@@ -463,6 +465,7 @@
         <div class="demo-head"><h3>Botones con luz</h3><p>Sumale <code>glow-*</code> a cualquier botón. El sólido deja escapar la luz por abajo; el tinte la usa de fondo.</p></div>
         <div class="demo-stage col">
           <div class="row">
+            <button class="btn btn-solid" type="button">Azul</button>
             <button class="btn btn-solid glow-celeste" type="button">Celeste</button>
             <button class="btn btn-solid glow-yerba" type="button">Yerba</button>
             <button class="btn btn-solid glow-sol" type="button">Sol</button>
@@ -1489,7 +1492,8 @@
         <div class="field">
           <span class="label">Acento</span>
           <div class="swatches" role="radiogroup" aria-label="Acento">
-            <input type="radio" class="swatch glow-celeste" name="pg-accent" data-accent="celeste" aria-label="Celeste" checked>
+            <input type="radio" class="swatch glow-azul" name="pg-accent" data-accent="azul" aria-label="Azul" checked>
+            <input type="radio" class="swatch glow-celeste" name="pg-accent" data-accent="celeste" aria-label="Celeste">
             <input type="radio" class="swatch glow-yerba" name="pg-accent" data-accent="yerba" aria-label="Yerba">
             <input type="radio" class="swatch glow-sol" name="pg-accent" data-accent="sol" aria-label="Sol">
             <input type="radio" class="swatch glow-brasa" name="pg-accent" data-accent="brasa" aria-label="Brasa">
@@ -1654,7 +1658,7 @@ Mate.open('#mi-dialogo')</pre>
 
   <footer class="foot">
     <div class="row spread">
-      <div class="row"><span class="orb orb-sm glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span><span><strong>Mate 1.0</strong> <span class="faint">· MIT</span></span></div>
+      <div class="row"><span class="orb orb-sm glow-accent"><svg class="icon"><use href="#i-mate"/></svg></span><span><strong>Mate 1.0</strong> <span class="faint">· MIT</span></span></div>
       <p class="small faint flush">Hecho en Argentina.</p>
     </div>
   </footer>
@@ -1671,7 +1675,8 @@ Mate.open('#mi-dialogo')</pre>
     <button class="palette-item glow-sol" type="button" data-mode-toggle data-keywords="dia noche tema dark light"><span class="orb"><svg class="icon"><use href="#i-sun"/></svg></span>Alternar modo día y noche</button>
     <button class="palette-item glow-yerba" type="button" data-accent="yerba" data-keywords="color acento verde"><span class="orb"><svg class="icon"><use href="#i-palette"/></svg></span>Acento yerba</button>
     <button class="palette-item glow-malbec" type="button" data-accent="malbec" data-keywords="color acento violeta"><span class="orb"><svg class="icon"><use href="#i-palette"/></svg></span>Acento malbec</button>
-    <button class="palette-item glow-celeste" type="button" data-accent="celeste" data-keywords="color acento azul bandera"><span class="orb"><svg class="icon"><use href="#i-palette"/></svg></span>Acento celeste</button>
+    <button class="palette-item glow-azul" type="button" data-accent="azul" data-keywords="color acento azul por defecto"><span class="orb"><svg class="icon"><use href="#i-palette"/></svg></span>Acento azul</button>
+    <button class="palette-item glow-celeste" type="button" data-accent="celeste" data-keywords="color acento celeste bandera"><span class="orb"><svg class="icon"><use href="#i-palette"/></svg></span>Acento celeste</button>
     <button class="palette-item glow-dulce" type="button" data-toast='{"title":"Hola","body":"Esto es un toast lanzado desde la paleta.","glow":"dulce","icon":"bell"}' data-keywords="notificacion aviso"><span class="orb"><svg class="icon"><use href="#i-bell"/></svg></span>Probar un toast</button>
     <p class="palette-empty" hidden>Nada por acá. Probá con "modal", "uptime" o "switch".</p>
   </div>
@@ -1798,7 +1803,8 @@ Mate.open('#mi-dialogo')</pre>
   const glassOff = $('pg-glass');
   const out = $('pg-css');
   const defaults = { blur: 22, sat: 160, rad: 16, glow: 60 };
-  const named = ['celeste', 'yerba', 'sol', 'brasa', 'malbec', 'dulce'];
+  const named = ['azul', 'celeste', 'yerba', 'sol', 'brasa', 'malbec', 'dulce'];
+  const light = ['celeste', 'yerba', 'sol', 'brasa', 'malbec', 'dulce'];
   const props = ['--blur', '--sat', '--glow-k', '--r-xl', '--r-lg', '--r', '--r-sm', '--r-xs', '--r-control'];
   function apply() {
     const r = +rad.value;
@@ -1823,6 +1829,7 @@ Mate.open('#mi-dialogo')</pre>
     const css = [
       ':root {',
       `  --accent: ${named.includes(acc) ? `var(--${acc})` : acc};`,
+      ...(light.includes(acc) ? ['  --on-accent: #0b0f17;'] : []),
       ...props.map((k) => `  ${k}: ${v[k]};`),
       '}',
       html.length ? `\n/* y en el html */\n<html ${html.join(' ')}>` : '',
@@ -1841,7 +1848,7 @@ Mate.open('#mi-dialogo')</pre>
     blur.value = defaults.blur; sat.value = defaults.sat; rad.value = defaults.rad; glow.value = defaults.glow;
     pill.checked = false; glassOff.checked = false;
     props.forEach((p) => rs.removeProperty(p));
-    Mate.accent('celeste');
+    Mate.accent('azul');
     Mate.mode('auto');
     Mate.init(document.getElementById('personalizar'));
     apply();

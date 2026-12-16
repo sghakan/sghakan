@@ -61,7 +61,7 @@
   .badge-solid {
     border-color: transparent;
     background: radial-gradient(120% 100% at 50% 0%, rgb(255 255 255 / .3), transparent 60%), var(--glow);
-    color: var(--on-accent);
+    color: var(--on-glow);
     font-weight: 600;
     box-shadow: 0 4px 12px -4px color-mix(in oklab, var(--glow) calc(80% * var(--glow-k)), transparent);
   }

@@ -5,6 +5,7 @@
      Un solo token, --glow, y cualquier componente lo toma: orbes,
      botones, switches, barras, badges, toasts… Viven en la última
      capa para ganarle al color por defecto de cada componente. */
+  .glow-azul { --glow: var(--azul); }
   .glow-celeste { --glow: var(--celeste); }
   .glow-yerba { --glow: var(--yerba); }
   .glow-sol { --glow: var(--sol); }

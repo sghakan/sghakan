@@ -141,8 +141,8 @@
     margin-inline-start: .4em;
     opacity: .4;
   }
-  .table th[aria-sort="ascending"]::after { content: "↑"; opacity: 1; color: var(--accent); }
-  .table th[aria-sort="descending"]::after { content: "↓"; opacity: 1; color: var(--accent); }
+  .table th[aria-sort="ascending"]::after { content: "↑"; opacity: 1; color: light-dark(color-mix(in oklab, var(--accent), black 8%), color-mix(in oklab, var(--accent), white 35%)); }
+  .table th[aria-sort="descending"]::after { content: "↓"; opacity: 1; color: light-dark(color-mix(in oklab, var(--accent), black 8%), color-mix(in oklab, var(--accent), white 35%)); }
 
   /* ── Cifra destacada ──────────────────────────────────── */
   .stat { display: grid; gap: .3rem; min-inline-size: 0; }
@@ -244,9 +244,9 @@
   }
   .calendar-grid > button:hover { background: var(--hover); }
   .calendar-grid > button.is-out { color: var(--ink-3); opacity: .5; }
-  .calendar-grid > button.is-today { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--glow) 60%, transparent); color: var(--glow); font-weight: 600; }
+  .calendar-grid > button.is-today { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--glow) 60%, transparent); color: light-dark(color-mix(in oklab, var(--glow), black 8%), color-mix(in oklab, var(--glow), white 35%)); font-weight: 600; }
   .calendar-grid > button[aria-pressed="true"] {
-    color: var(--on-accent);
+    color: var(--on-glow);
     font-weight: 600;
     background: radial-gradient(100% 80% at 50% 0%, rgb(255 255 255 / .4), transparent 60%), var(--glow);
     box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--glow) calc(90% * var(--glow-k)), transparent);
