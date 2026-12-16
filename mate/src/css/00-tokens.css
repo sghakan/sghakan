@@ -1,0 +1,169 @@
+/*!
+ * Mate 1.0.0 · vidrio esmerilado para la web
+ * CSS + JS sin dependencias · MIT
+ */
+
+/* Todo Mate vive en capas: cualquier CSS tuyo sin capa (o Tailwind en
+   @layer utilities, si lo declarás después) le gana sin pelear especificidad. */
+@layer mate.tokens, mate.base, mate.surfaces, mate.components, mate.utilities;
+
+@layer mate.tokens {
+  :root {
+    /* ── Paleta ─────────────────────────────────────────────
+       Nombres nuestros, usos universales. */
+    --azul: #2d6ae6;
+    --celeste: #74acdf;
+    --yerba: #4fd18b;
+    --sol: #f6b40e;
+    --brasa: #ff5a4c;
+    --malbec: #c56cf0;
+    --dulce: #e9a15f;
+    --humo: #9aa3b2;
+
+    /* Alias semánticos */
+    --accent: var(--azul);
+    --success: var(--yerba);
+    --warning: var(--sol);
+    --danger: var(--brasa);
+    --info: var(--celeste);
+    --on-accent: #fff;
+
+    /* ── Tipografía ───────────────────────────────────────── */
+    --font: "Geist", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-display: var(--font);
+    --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --text-xs: .75rem;
+    --text-sm: .875rem;
+    --text-md: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.375rem;
+    --text-2xl: 1.75rem;
+    --text-3xl: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+
+    /* ── Espacio (base 4px) ───────────────────────────────── */
+    --sp-1: .25rem;
+    --sp-2: .5rem;
+    --sp-3: .75rem;
+    --sp-4: 1rem;
+    --sp-5: 1.5rem;
+    --sp-6: 2rem;
+    --sp-7: 3rem;
+    --sp-8: 4rem;
+
+    /* ── Forma ────────────────────────────────────────────── */
+    --r-xs: 6px;
+    --r-sm: 8px;
+    --r: 12px;
+    --r-lg: 16px;
+    --r-xl: 24px;
+    --r-pill: 999px;
+    /* Botones, campos y segmentados. 999px para el look píldora. */
+    --r-control: 10px;
+    --control: 2.75rem;
+    --control-sm: 2.25rem;
+    --control-lg: 3.25rem;
+
+    /* ── Vidrio ───────────────────────────────────────────── */
+    --blur: 22px;
+    --sat: 160%;
+
+    /* ── Luz ──────────────────────────────────────────────────
+       Cuánta luz de --glow escapa de orbes, botones y barras.
+       0 = sobrio, 1 = expresivo. */
+    --glow-k: .6;
+
+    /* ── Movimiento ───────────────────────────────────────── */
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
+    --spring: cubic-bezier(.34, 1.4, .64, 1);
+    --dur: .2s;
+    --dur-slow: .42s;
+
+    /* ── Capas ────────────────────────────────────────────── */
+    --z-sticky: 20;
+    --z-nav: 40;
+    --z-tip: 60;
+    --z-toast: 90;
+
+    color-scheme: dark;
+  }
+
+  /* Resorte de verdad donde se pueda (linear() easing) */
+  @supports (transition-timing-function: linear(0, 1)) {
+    :root {
+      --spring: linear(0, .008, .031 2.2%, .126, .262 7.1%, .71 13.6%, .896 17%, .982, 1.046 23%,
+        1.087 25.8%, 1.112 28.6%, 1.122 31.4%, 1.119 34.5%, 1.1 38%, 1.035 47.1%, 1.009 52.5%,
+        .993 58.3%, .99 64.6%, 1 87%, 1);
+    }
+  }
+
+  /* ── Modos ──────────────────────────────────────────────────
+     Noche por defecto. data-mode funciona en <html> o en cualquier
+     subárbol: una tarjeta de día dentro de una página de noche, por ejemplo.
+     Todos los colores usan light-dark(), así que el modo es sólo color-scheme. */
+  [data-mode="night"] { color-scheme: dark; }
+  [data-mode="day"] { color-scheme: light; }
+  [data-mode="auto"] { color-scheme: light dark; }
+  /* En auto, un data-theme en <html> (lo ponen muchos visores) manda sobre el sistema */
+  :root[data-mode="auto"][data-theme="light"] { color-scheme: light; }
+  :root[data-mode="auto"][data-theme="dark"] { color-scheme: dark; }
+
+  :root {
+    --bg: light-dark(#e4e9f0, #08090d);
+    --ink: light-dark(#0e1219, #f3f5f9);
+    --ink-2: light-dark(rgb(14 18 25 / .7), rgb(236 240 247 / .7));
+    --ink-3: light-dark(rgb(14 18 25 / .5), rgb(236 240 247 / .46));
+    --line: light-dark(rgb(14 18 25 / .1), rgb(255 255 255 / .09));
+    --line-2: light-dark(rgb(14 18 25 / .18), rgb(255 255 255 / .17));
+
+    --glass: light-dark(rgb(255 255 255 / .5), rgb(30 33 41 / .46));
+    --glass-thin: light-dark(rgb(255 255 255 / .3), rgb(46 50 60 / .26));
+    --glass-thick: light-dark(rgb(250 251 253 / .8), rgb(18 20 26 / .8));
+    --glass-solid: light-dark(#f3f5f9, #16181e);
+    --rim: light-dark(rgb(255 255 255 / .95), rgb(255 255 255 / .15));
+    --rim-low: light-dark(rgb(255 255 255 / .4), rgb(255 255 255 / .04));
+    --sheen: light-dark(rgb(255 255 255 / .45), rgb(255 255 255 / .05));
+
+    --well-top: light-dark(rgb(255 255 255 / .45), rgb(255 255 255 / .075));
+    --well-bot: light-dark(rgb(14 18 25 / .05), rgb(0 0 0 / .32));
+    --deep-top: light-dark(rgb(14 18 25 / .07), rgb(255 255 255 / .05));
+    --deep-bot: light-dark(rgb(14 18 25 / .13), rgb(0 0 0 / .64));
+    --orb-top: light-dark(#ffffff, #3a3e48);
+    --orb-bot: light-dark(#d9dfe8, #101216);
+
+    --field: light-dark(rgb(255 255 255 / .6), rgb(0 0 0 / .26));
+    --hover: light-dark(rgb(14 18 25 / .05), rgb(255 255 255 / .06));
+    --press: light-dark(rgb(14 18 25 / .09), rgb(255 255 255 / .1));
+    --tip-bg: light-dark(#121620, #0c0e12);
+    --tip-ink: #f3f5f9;
+    --scrim: light-dark(rgb(190 200 214 / .45), rgb(4 6 10 / .58));
+
+    --shade: light-dark(rgb(24 36 60 / .16), rgb(0 0 0 / .55));
+    --shade-2: light-dark(rgb(24 36 60 / .08), rgb(0 0 0 / .3));
+    --shadow-1: 0 1px 2px var(--shade-2), 0 6px 16px -8px var(--shade);
+    --shadow-2: 0 2px 6px var(--shade-2), 0 22px 48px -18px var(--shade);
+    --shadow-3: 0 6px 16px var(--shade-2), 0 44px 90px -24px var(--shade);
+  }
+
+  /* Vidrio apagado: accesibilidad, equipos lentos o un subárbol con data-glass="off" */
+  @media (prefers-reduced-transparency: reduce) {
+    :root {
+      --glass: var(--glass-solid);
+      --glass-thin: var(--glass-solid);
+      --glass-thick: var(--glass-solid);
+      --blur: 0px;
+    }
+  }
+  [data-glass="off"] {
+    --glass: var(--glass-solid);
+    --glass-thin: var(--glass-solid);
+    --glass-thick: var(--glass-solid);
+    --blur: 0px;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root {
+      --glass: light-dark(rgb(250 251 253 / .9), rgb(24 26 32 / .92));
+      --glass-thin: light-dark(rgb(250 251 253 / .8), rgb(30 33 40 / .85));
+    }
+  }
+}

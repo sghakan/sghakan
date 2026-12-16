@@ -1,0 +1,234 @@
+@layer mate.components {
+  /* ── Diálogo (dialog nativo) ──────────────────────────────
+     Entrada y salida animadas sólo con CSS (@starting-style). */
+  .dialog {
+    --_bg: var(--glass-thick);
+    inline-size: min(32rem, calc(100vw - 2rem));
+    max-block-size: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border-radius: var(--r-xl);
+    box-shadow: inset 0 1px 0 var(--rim), var(--shadow-3);
+    overflow: visible;
+    opacity: 0;
+    translate: 0 14px;
+    scale: .97;
+    transition: opacity .25s var(--ease), translate .4s var(--ease-out), scale .4s var(--ease-out),
+      overlay .4s allow-discrete, display .4s allow-discrete;
+  }
+  .dialog[open] { opacity: 1; translate: 0; scale: 1; }
+  @starting-style { .dialog[open] { opacity: 0; translate: 0 14px; scale: .97; } }
+  .dialog::backdrop {
+    background: var(--scrim);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition: opacity .3s var(--ease), overlay .3s allow-discrete, display .3s allow-discrete;
+  }
+  .dialog[open]::backdrop { opacity: 1; }
+  @starting-style { .dialog[open]::backdrop { opacity: 0; } }
+  .dialog-body { position: relative; z-index: 1; padding: var(--sp-6); max-block-size: inherit; overflow-y: auto; border-radius: inherit; }
+  .dialog-head { display: flex; align-items: flex-start; gap: var(--sp-4); margin-bottom: var(--sp-4); }
+  .dialog-head h2, .dialog-head h3 { margin: 0; font-size: var(--text-xl); }
+  .dialog-head p { margin: .3rem 0 0; color: var(--ink-2); font-size: var(--text-sm); }
+  .dialog-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; margin-top: var(--sp-5); }
+  .dialog-close { margin-inline-start: auto; }
+  .dialog-sm { inline-size: min(24rem, calc(100vw - 2rem)); }
+  .dialog-center .dialog-body { display: grid; justify-items: center; gap: .4rem; text-align: center; }
+  .dialog-center .dialog-body > :is(h2, h3) { margin: .6rem 0 0; }
+  .dialog-center .dialog-body > p { margin: 0; color: var(--ink-2); }
+  .dialog-center .dialog-foot { justify-content: center; }
+  .dialog-lg { inline-size: min(48rem, calc(100vw - 2rem)); }
+
+  /* ── Cajón lateral y hoja inferior ───────────────────── */
+  .drawer {
+    --_bg: var(--glass-thick);
+    position: fixed;
+    inset: .75rem .75rem .75rem auto;
+    inline-size: min(25rem, calc(100vw - 1.5rem));
+    block-size: auto;
+    max-block-size: none;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--r-xl);
+    box-shadow: inset 0 1px 0 var(--rim), var(--shadow-3);
+    translate: calc(100% + 1rem) 0;
+    transition: translate .5s var(--ease-out), overlay .5s allow-discrete, display .5s allow-discrete;
+  }
+  .drawer[open] { translate: 0 0; }
+  @starting-style { .drawer[open] { translate: calc(100% + 1rem) 0; } }
+  .drawer-start { inset: .75rem auto .75rem .75rem; translate: calc(-100% - 1rem) 0; }
+  @starting-style { .drawer-start[open] { translate: calc(-100% - 1rem) 0; } }
+  .drawer-bottom {
+    inset: auto 0 0 0;
+    inline-size: min(40rem, 100vw);
+    margin-inline: auto;
+    max-block-size: 85dvh;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    translate: 0 100%;
+  }
+  .drawer-bottom[open] { translate: 0 0; }
+  @starting-style { .drawer-bottom[open] { translate: 0 100%; } }
+  .drawer-bottom::after {
+    content: "";
+    position: absolute;
+    top: .55rem;
+    left: 50%;
+    inline-size: 2.75rem;
+    block-size: 5px;
+    translate: -50% 0;
+    border-radius: 3px;
+    background: var(--line-2);
+  }
+  .drawer::backdrop {
+    background: var(--scrim);
+    opacity: 0;
+    transition: opacity .35s var(--ease), overlay .35s allow-discrete, display .35s allow-discrete;
+  }
+  .drawer[open]::backdrop { opacity: 1; }
+  @starting-style { .drawer[open]::backdrop { opacity: 0; } }
+  .drawer-body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: var(--sp-4); block-size: 100%; padding: var(--sp-5); overflow-y: auto; }
+
+  /* ── Popover (popover nativo + posición de mate.js) ────── */
+  :is(.menu, .popover)[popover] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    opacity: 0;
+    scale: .96;
+    translate: 0 -4px;
+    transform-origin: var(--origin, top left);
+    transition: opacity .16s var(--ease), scale .22s var(--ease-out), translate .22s var(--ease-out),
+      overlay .22s allow-discrete, display .22s allow-discrete;
+  }
+  :is(.menu, .popover)[popover]:popover-open { opacity: 1; scale: 1; translate: 0; }
+  @starting-style { :is(.menu, .popover)[popover]:popover-open { opacity: 0; scale: .96; translate: 0 -4px; } }
+  .popover {
+    --_bg: var(--glass-thick);
+    inline-size: min(20rem, calc(100vw - 1rem));
+    padding: var(--sp-4);
+    border-radius: var(--r);
+    box-shadow: inset 0 1px 0 var(--rim), var(--shadow-3);
+    font-size: var(--text-sm);
+  }
+  .popover > :last-child { margin-bottom: 0; }
+
+  /* ── Toasts ────────────────────────────────────────────── */
+  .toaster {
+    position: fixed;
+    z-index: var(--z-toast);
+    inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto;
+    display: flex;
+    flex-direction: column;
+    gap: .6rem;
+    inline-size: min(23rem, calc(100vw - 2rem));
+    pointer-events: none;
+  }
+  .toast {
+    --glow: var(--accent);
+    --_bg: var(--glass-thick);
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: .85rem;
+    padding: .8rem .7rem .8rem .8rem;
+    border-radius: var(--r-lg);
+    box-shadow: inset 0 1px 0 var(--rim), var(--shadow-3), 0 18px 40px -24px color-mix(in oklab, var(--glow) calc(80% * var(--glow-k)), transparent);
+    pointer-events: auto;
+    animation: mate-toast-in .5s var(--spring) both;
+  }
+  .toast.is-leaving { animation: mate-toast-out .3s var(--ease) both; }
+  .toast-body { flex: 1; min-inline-size: 0; padding-top: .15rem; font-size: var(--text-sm); }
+  .toast-body strong { display: block; font-weight: 600; }
+  .toast-body p { margin: .15rem 0 0; color: var(--ink-2); }
+  .toast-close { --_h: 2rem; color: var(--ink-3); }
+  .toast-progress {
+    position: absolute;
+    left: 1.2rem;
+    right: 1.2rem;
+    bottom: 0;
+    block-size: 2px;
+    border-radius: 2px;
+    background: var(--glow);
+    transform-origin: left;
+    animation: mate-toast-timer var(--t, 4s) linear both;
+    opacity: .7;
+  }
+  .toast:hover .toast-progress { animation-play-state: paused; }
+  @keyframes mate-toast-in { from { opacity: 0; translate: 0 20px; scale: .92; } }
+  @keyframes mate-toast-out { to { opacity: 0; translate: 30px 0; scale: .96; } }
+  @keyframes mate-toast-timer { from { scale: 1 1; } to { scale: 0 1; } }
+
+  /* ── Paleta de comandos ───────────────────────────────── */
+  .palette {
+    --_bg: var(--glass-thick);
+    inline-size: min(38rem, calc(100vw - 1.5rem));
+    margin: 12vh auto auto;
+    padding: 0;
+    border-radius: var(--r-xl);
+    box-shadow: inset 0 1px 0 var(--rim), var(--shadow-3);
+    opacity: 0;
+    scale: .97;
+    transition: opacity .2s var(--ease), scale .3s var(--ease-out), overlay .3s allow-discrete, display .3s allow-discrete;
+  }
+  .palette[open] { opacity: 1; scale: 1; }
+  @starting-style { .palette[open] { opacity: 0; scale: .97; } }
+  .palette::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+  .palette-search {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: 0 1.25rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-3);
+  }
+  .palette-search input {
+    flex: 1;
+    min-inline-size: 0;
+    block-size: 3.75rem;
+    border: 0;
+    background: none;
+    outline: none;
+    color: var(--ink);
+    font-size: max(16px, var(--text-lg));
+  }
+  .palette-list { position: relative; z-index: 1; max-block-size: min(24rem, 55dvh); overflow-y: auto; padding: .5rem; }
+  .palette-group { padding: .65rem .75rem .35rem; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; }
+  .palette-item {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    inline-size: 100%;
+    min-block-size: 3rem;
+    padding: 0 .75rem;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--ink);
+    font-size: var(--text-sm);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .palette-item > .orb { --size: 2rem; }
+  .palette-item .kbd, .palette-item .menu-end { margin-inline-start: auto; color: var(--ink-3); font-size: var(--text-xs); }
+  .palette-item.is-active {
+    background: color-mix(in oklab, var(--accent) 16%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent);
+  }
+  .palette-empty { padding: var(--sp-6); text-align: center; color: var(--ink-3); font-size: var(--text-sm); }
+  .palette-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 1rem;
+    padding: .6rem 1.25rem;
+    border-top: 1px solid var(--line);
+    color: var(--ink-3);
+    font-size: var(--text-xs);
+  }
+  .palette-foot span { display: inline-flex; align-items: center; gap: .35rem; }
+}
