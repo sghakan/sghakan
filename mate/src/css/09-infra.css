@@ -1,0 +1,190 @@
+@layer mate.components {
+  /* ── Infra: lo que usamos para mirar servidores ─────────
+     Uptime, medidores, gauge, sparklines, terminal y señal. */
+
+  /* Barras de uptime: data-uptime="uuuuduxu…" (u = ok, d = degradado, x = caído) */
+  .uptime { container-type: inline-size; display: grid; gap: .55rem; }
+  .uptime-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; font-size: var(--text-sm); }
+  .uptime-head strong { font-weight: 600; }
+  .uptime-bars { display: flex; gap: 2px; block-size: 2.25rem; }
+  .uptime-bars > i {
+    --glow: var(--yerba);
+    flex: 1;
+    min-inline-size: 2px;
+    border-radius: 3px;
+    background: linear-gradient(to bottom, color-mix(in oklab, var(--glow), white 15%), color-mix(in oklab, var(--glow) 70%, transparent));
+    opacity: .9;
+    transition: opacity var(--dur), scale var(--dur) var(--spring);
+  }
+  .uptime-bars > i.is-warn { --glow: var(--sol); }
+  .uptime-bars > i.is-down { --glow: var(--brasa); }
+  .uptime-bars > i.is-none { --glow: var(--humo); opacity: .25; }
+  .uptime-bars > i:hover { opacity: 1; scale: 1 1.12; }
+  .uptime-foot { display: flex; justify-content: space-between; color: var(--ink-3); font-size: var(--text-xs); }
+  @container (max-width: 34rem) { .uptime-bars > i:nth-child(-n+45) { display: none; } }
+  @container (max-width: 20rem) { .uptime-bars > i:nth-child(-n+60) { display: none; } }
+  /* El rótulo acompaña: <span data-md="Hace 45 días" data-sm="Hace 30 días">Hace 90 días</span> */
+  @container (max-width: 34rem) {
+    .uptime-foot [data-md] { font-size: 0; }
+    .uptime-foot [data-md]::after { content: attr(data-md); font-size: var(--text-xs); }
+  }
+  @container (max-width: 20rem) {
+    .uptime-foot [data-sm] { font-size: 0; }
+    .uptime-foot [data-sm]::after { content: attr(data-sm); font-size: var(--text-xs); }
+  }
+
+  /* Medidor segmentado (CPU, RAM, disco) */
+  .meter { display: grid; grid-template-columns: 3.2rem minmax(0, 1fr) 3rem; align-items: center; gap: .75rem; font-size: var(--text-xs); }
+  .meter > :first-child { color: var(--ink-3); }
+  .meter > :last-child { text-align: end; font: 600 var(--text-xs)/1 var(--font-mono); }
+  .meter-bar {
+    --glow: var(--accent);
+    --value: 0;
+    block-size: .6rem;
+    border-radius: 3px;
+    background:
+      linear-gradient(90deg, color-mix(in oklab, var(--glow) 75%, transparent), var(--glow)) 0 0 / calc(var(--value) * 1%) 100% no-repeat,
+      var(--deep-bot);
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
+    mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
+    filter: drop-shadow(0 0 4px color-mix(in oklab, var(--glow) 60%, transparent));
+  }
+
+  /* Gauge semicircular: style="--value: 72" */
+  .gauge {
+    --glow: var(--accent);
+    --value: 0;
+    --track: 26%;
+    position: relative;
+    display: grid;
+    place-items: end center;
+    inline-size: min(100%, 15rem);
+    aspect-ratio: 2 / 1;
+    text-align: center;
+    container-type: inline-size;
+  }
+  .gauge::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: conic-gradient(from -90deg at 50% 100%,
+      color-mix(in oklab, var(--glow) 60%, transparent) 0deg,
+      var(--glow) calc(var(--value) * 1.8deg),
+      var(--deep-bot) 0 180deg, transparent 0);
+    -webkit-mask: radial-gradient(circle farthest-side at 50% 100%, transparent calc(100% - var(--track)), #000 calc(100% - var(--track) + 1px), #000 99%, transparent);
+    mask: radial-gradient(circle farthest-side at 50% 100%, transparent calc(100% - var(--track)), #000 calc(100% - var(--track) + 1px), #000 99%, transparent);
+    filter: drop-shadow(0 0 10px color-mix(in oklab, var(--glow) 50%, transparent));
+  }
+  .gauge::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    inline-size: 4px;
+    block-size: 106%;
+    border-radius: 4px;
+    background: linear-gradient(to top, transparent 68%, var(--ink) 68%);
+    filter: drop-shadow(0 0 4px rgb(0 0 0 / .55));
+    transform-origin: bottom center;
+    rotate: calc(-90deg + var(--value) * 1.8deg);
+    translate: -50% 0;
+    transition: rotate .8s var(--spring);
+  }
+  .gauge-value { position: relative; z-index: 1; display: grid; gap: .15rem; padding-bottom: .1rem; }
+  .gauge-value strong { font: 600 clamp(1rem, 12.5cqi, 1.9rem)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .gauge-value small { color: var(--ink-3); font-size: clamp(.65rem, 5cqi, var(--text-xs)); }
+
+  /* Sparkline: <svg class="spark" data-spark="3,5,2,8"> */
+  .spark {
+    --glow: var(--accent);
+    display: block;
+    inline-size: 100%;
+    block-size: 2.75rem;
+    overflow: visible;
+    color: var(--glow);
+  }
+  .spark .spark-line { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 2px 6px color-mix(in oklab, var(--glow) 70%, transparent)); }
+  .spark .spark-area { fill: currentColor; opacity: .14; stroke: none; }
+
+  /* Mini barras: hijos <i style="--h: 40"> */
+  .bars { --glow: var(--accent); display: flex; align-items: flex-end; gap: 3px; block-size: 3.5rem; }
+  .bars > i {
+    flex: 1;
+    block-size: calc(var(--h, 50) * 1%);
+    min-block-size: 3px;
+    border-radius: 3px 3px 1px 1px;
+    background: linear-gradient(to top, color-mix(in oklab, var(--glow) 40%, transparent), var(--glow));
+    transition: block-size .5s var(--ease-out);
+  }
+  .bars > i.is-peak { --glow: var(--brasa); }
+
+  /* Señal / latencia */
+  .signal { --glow: var(--yerba); display: inline-flex; align-items: flex-end; gap: 2px; block-size: 1rem; }
+  .signal > i { inline-size: 4px; border-radius: 1px; background: var(--line-2); }
+  .signal > i:nth-child(1) { block-size: 30%; }
+  .signal > i:nth-child(2) { block-size: 55%; }
+  .signal > i:nth-child(3) { block-size: 78%; }
+  .signal > i:nth-child(4) { block-size: 100%; }
+  .signal[data-level="1"] { --glow: var(--brasa); }
+  .signal[data-level="2"] { --glow: var(--sol); }
+  .signal[data-level="1"] > i:nth-child(-n+1),
+  .signal[data-level="2"] > i:nth-child(-n+2),
+  .signal[data-level="3"] > i:nth-child(-n+3),
+  .signal[data-level="4"] > i { background: var(--glow); box-shadow: 0 0 6px color-mix(in oklab, var(--glow) 70%, transparent); }
+  .ping {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .3rem .7rem;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: var(--glass-thin);
+    font: 500 var(--text-xs)/1 var(--font-mono);
+    white-space: nowrap;
+  }
+
+  /* Terminal: siempre de noche, aunque la página sea de día */
+  .terminal {
+    color-scheme: dark;
+    --ink: #e8ecf2;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--r);
+    border: 1px solid rgb(255 255 255 / .1);
+    background: linear-gradient(to bottom, rgb(255 255 255 / .04), transparent 30%), rgb(9 11 15 / .88);
+    -webkit-backdrop-filter: blur(var(--blur));
+    backdrop-filter: blur(var(--blur));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), var(--shadow-2);
+    color: var(--ink);
+    font: 400 .8125rem/1.7 var(--font-mono);
+  }
+  .terminal-bar {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    padding: .65rem .9rem;
+    border-bottom: 1px solid rgb(255 255 255 / .07);
+    color: rgb(232 236 242 / .5);
+    font: 500 var(--text-xs)/1 var(--font);
+  }
+  .terminal-bar > i { inline-size: .7rem; block-size: .7rem; border-radius: 50%; background: var(--brasa); }
+  .terminal-bar > i:nth-child(2) { background: var(--sol); }
+  .terminal-bar > i:nth-child(3) { background: var(--yerba); margin-inline-end: .5rem; }
+  .terminal-bar > span { margin-inline: auto; padding-inline-end: 3rem; }
+  .terminal pre { margin: 0; padding: 1rem 1.1rem; overflow-x: auto; font: inherit; white-space: pre; }
+  .terminal .t-prompt { color: var(--yerba); }
+  .terminal .t-dim { color: rgb(232 236 242 / .42); }
+  .terminal .t-info { color: var(--celeste); }
+  .terminal .t-ok { color: var(--yerba); }
+  .terminal .t-warn { color: var(--sol); }
+  .terminal .t-err { color: var(--brasa); }
+  .terminal .t-cursor {
+    display: inline-block;
+    inline-size: .55em;
+    block-size: 1.15em;
+    vertical-align: -.2em;
+    background: var(--ink);
+    animation: mate-blink 1.1s steps(1) infinite;
+  }
+  @keyframes mate-blink { 50% { opacity: 0; } }
+}

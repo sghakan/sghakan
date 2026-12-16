@@ -1,0 +1,100 @@
+@layer mate.utilities {
+  /* Pocas y con nombres que no chocan con Tailwind. */
+
+  /* ── Luz ─────────────────────────────────────────────────
+     Un solo token, --glow, y cualquier componente lo toma: orbes,
+     botones, switches, barras, badges, toasts… Viven en la última
+     capa para ganarle al color por defecto de cada componente. */
+  .glow-celeste { --glow: var(--celeste); }
+  .glow-yerba { --glow: var(--yerba); }
+  .glow-sol { --glow: var(--sol); }
+  .glow-brasa { --glow: var(--brasa); }
+  .glow-malbec { --glow: var(--malbec); }
+  .glow-dulce { --glow: var(--dulce); }
+  .glow-humo { --glow: var(--humo); }
+  .glow-accent { --glow: var(--accent); }
+  .glow-success { --glow: var(--success); }
+  .glow-warning { --glow: var(--warning); }
+  .glow-danger { --glow: var(--danger); }
+  .glow-none { --glow: transparent; }
+
+  /* Contenedor */
+  .wrap {
+    inline-size: 100%;
+    max-inline-size: var(--wrap, 77.5rem);
+    margin-inline: auto;
+    padding-inline: max(1rem, env(safe-area-inset-left));
+  }
+
+  /* Pilas y filas: el espacio sale de --gap */
+  .stack { display: flex; flex-direction: column; gap: var(--gap, var(--sp-4)); min-inline-size: 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap, var(--sp-3)); min-inline-size: 0; }
+  .row-nowrap { flex-wrap: nowrap; }
+  .spread { justify-content: space-between; }
+  .push { margin-inline-start: auto; }
+  .grow { flex: 1; min-inline-size: 0; }
+
+  /* Grilla: --cols fijo o automática con --min */
+  .cols {
+    display: grid;
+    gap: var(--gap, var(--sp-4));
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  }
+  .cols-auto {
+    display: grid;
+    gap: var(--gap, var(--sp-4));
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--min, 16rem), 100%), 1fr));
+  }
+  .span-2 { grid-column: span 2; }
+  .span-all { grid-column: 1 / -1; }
+  @media (max-width: 48rem) {
+    .cols { grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
+    .span-2 { grid-column: auto; }
+  }
+  @media (max-width: 34rem) {
+    .cols { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Relleno para paneles */
+  .pad { padding: var(--sp-5); }
+  .pad-sm { padding: var(--sp-3); }
+  .pad-lg { padding: clamp(var(--sp-5), 4vw, var(--sp-7)); }
+
+  /* Texto */
+  .display { font-family: var(--font-display); letter-spacing: -.02em; }
+  .mono { font-family: var(--font-mono); }
+  .nums { font-variant-numeric: tabular-nums; }
+  .lead { font-size: var(--text-lg); line-height: 1.6; color: var(--ink-2); }
+  .muted { color: var(--ink-2); }
+  .faint { color: var(--ink-3); }
+  .tone { color: var(--glow, var(--accent)); }
+  .small { font-size: var(--text-sm); }
+  .tiny { font-size: var(--text-xs); }
+  .center { text-align: center; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .balance { text-wrap: balance; }
+  .flush { margin: 0; }
+
+  /* Sombras y forma */
+  .lift-1 { box-shadow: var(--shadow-1); }
+  .lift-2 { box-shadow: var(--shadow-2); }
+  .lift-3 { box-shadow: var(--shadow-3); }
+  .round { border-radius: var(--r); }
+  .round-lg { border-radius: var(--r-lg); }
+  .pill { border-radius: var(--r-pill); }
+  .halo { box-shadow: 0 0 0 1px color-mix(in oklab, var(--glow, var(--accent)) 40%, transparent), 0 10px 40px -10px color-mix(in oklab, var(--glow, var(--accent)) 70%, transparent); }
+
+  /* Accesibilidad */
+  .sr-only {
+    position: absolute !important;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .scroll-x { overflow-x: auto; min-inline-size: 0; }
+}

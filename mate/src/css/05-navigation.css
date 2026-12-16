@@ -1,0 +1,504 @@
+@layer mate.components {
+  /* ── Sidebar de vidrio ─────────────────────────────────────
+     Riel de orbes que se expande a panel con etiquetas.
+     .is-expanded lo abre; mate.js lo maneja con [data-sidebar-toggle]. */
+  .sidebar {
+    --rail: 5.25rem;
+    --panel: 20rem;
+    --orb: 3rem;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: .9rem;
+    inline-size: var(--rail);
+    padding: .75rem;
+    border-radius: calc(var(--rail) / 2);
+    transition: inline-size .5s var(--ease-out), border-radius .5s var(--ease-out);
+  }
+  .sidebar.is-expanded { inline-size: var(--panel); border-radius: var(--r-xl); }
+
+  .sidebar-group {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px;
+    isolation: isolate;
+  }
+  /* El pozo se dibuja sólo detrás de la columna de orbes */
+  .sidebar-group::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: calc(var(--orb) + 10px);
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: linear-gradient(to bottom, var(--well-top), var(--well-bot));
+    box-shadow: inset 0 1px 0 var(--rim), inset 0 10px 22px -14px var(--shade), 0 14px 28px -18px var(--shade);
+  }
+  .sidebar-group.is-deep::before {
+    border-color: var(--line-2);
+    background: linear-gradient(to bottom, var(--deep-top), var(--deep-bot) 30%);
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    border-radius: var(--r-pill);
+    color: var(--ink-3);
+    text-decoration: none;
+    font-size: var(--text-md);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 0;
+    padding: 0;
+    background: none;
+    text-align: start;
+  }
+  .sidebar-link > .orb {
+    --size: var(--orb);
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    color: inherit;
+  }
+  .sidebar-link:hover { color: var(--ink); }
+  .sidebar-link:hover > .orb { background: var(--hover); }
+  .sidebar-link:focus-visible { outline: none; }
+  .sidebar-link:focus-visible > .orb { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sidebar-link.is-active, .sidebar-link[aria-current="page"], .sidebar-link[aria-current="true"] { color: var(--ink); }
+  .sidebar-link.is-active > .orb, .sidebar-link[aria-current] > .orb {
+    background:
+      radial-gradient(75% 48% at 50% 102%, color-mix(in oklab, var(--glow, var(--accent)) 90%, transparent), transparent 78%),
+      radial-gradient(130% 95% at 50% 0%, var(--orb-top), var(--orb-bot) 72%);
+    border-color: light-dark(rgb(14 18 25 / .08), rgb(255 255 255 / .08));
+    box-shadow:
+      inset 0 1px 0 light-dark(#fff, rgb(255 255 255 / .2)),
+      0 6px 14px -6px var(--shade),
+      0 12px 26px -12px color-mix(in oklab, var(--glow, var(--accent)) 70%, transparent);
+  }
+  .sidebar-label {
+    opacity: 0;
+    translate: -6px 0;
+    pointer-events: none;
+    transition: opacity .2s var(--ease), translate .3s var(--ease-out);
+  }
+  .sidebar.is-expanded .sidebar-label {
+    opacity: 1;
+    translate: 0;
+    pointer-events: auto;
+    transition-delay: .12s;
+  }
+  .sidebar.is-expanded [data-tip]::after { display: none; }
+  .sidebar .badge { margin-inline-start: auto; }
+
+  .sidebar-section {
+    display: grid;
+    gap: .6rem;
+    opacity: 0;
+    max-block-size: 0;
+    overflow: clip;
+    transition: opacity .25s var(--ease), max-block-size .4s var(--ease-out);
+  }
+  .sidebar.is-expanded .sidebar-section { opacity: 1; max-block-size: 30rem; transition-delay: .1s; }
+  .sidebar-section > summary, .sidebar-heading {
+    padding-inline-start: calc(var(--orb) + 5px + 1.1rem);
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+    list-style: none;
+    color: var(--ink);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .sidebar-section > summary::-webkit-details-marker { display: none; }
+  .sidebar-section > summary::after {
+    content: "";
+    border: 4px solid transparent;
+    border-top: 5px solid currentColor;
+    margin-top: 5px;
+    transition: rotate var(--dur) var(--ease);
+  }
+  .sidebar-section:not([open]) > summary::after { rotate: -90deg; margin-top: 0; }
+
+  .sidebar .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+  .sidebar .tile { gap: .5rem; padding: .3rem .55rem .3rem .3rem; }
+  .sidebar .tile > .orb { --size: 2.2rem; font-size: .85rem; }
+  .sidebar .tile strong { font-size: .8125rem; }
+  .sidebar-link > .avatar { --size: var(--orb); }
+
+  .sidebar-foot { margin-top: auto; display: grid; gap: .9rem; }
+  .sidebar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-block-size: var(--control);
+    padding: .35rem .5rem .35rem 1rem;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    background: var(--hover);
+    font-weight: 500;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s var(--ease);
+  }
+  .sidebar.is-expanded .sidebar-row { opacity: 1; pointer-events: auto; transition-delay: .15s; }
+  .sidebar:not(.is-expanded) .sidebar-row { display: none; }
+  @starting-style { .sidebar.is-expanded .sidebar-row { opacity: 0; } }
+
+  .sidebar-toggle {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: -1rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--line-2);
+    color: var(--ink-2);
+    background: var(--glass-thick);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 var(--rim), var(--shadow-1);
+    transition: color var(--dur), transform var(--dur) var(--spring);
+  }
+  .sidebar-toggle:hover { color: var(--ink); transform: scale(1.08); }
+  .sidebar-toggle .icon { transition: rotate .45s var(--spring); }
+  .sidebar.is-expanded .sidebar-toggle .icon { rotate: 180deg; }
+
+  /* ── Barra superior ───────────────────────────────────── */
+  .navbar {
+    position: sticky;
+    top: var(--sp-3);
+    z-index: var(--z-nav);
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    min-block-size: 3.75rem;
+    padding: .5rem .6rem .5rem 1.1rem;
+    border-radius: var(--r-pill);
+  }
+  .navbar-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    color: var(--ink);
+    font: 600 var(--text-lg)/1 var(--font-display);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .navbar-links { display: flex; gap: 2px; min-inline-size: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+  .navbar-links a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.5rem;
+    padding: 0 .95rem;
+    border-radius: var(--r-pill);
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background var(--dur), color var(--dur);
+  }
+  .navbar-links a:hover { color: var(--ink); background: var(--hover); }
+  .navbar-links a[aria-current] { color: var(--ink); background: var(--press); }
+  .navbar-end { display: flex; align-items: center; gap: .5rem; margin-inline-start: auto; }
+
+  /* ── Pestañas ──────────────────────────────────────────── */
+  .tabs {
+    --glow: var(--accent);
+    position: relative;
+    display: flex;
+    gap: .25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--line);
+    isolation: isolate;
+  }
+  .tabs::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: var(--w, 0px);
+    height: 2px;
+    translate: var(--x, 0px) 0;
+    border-radius: 2px;
+    background: var(--glow);
+    box-shadow: 0 0 12px 1px color-mix(in oklab, var(--glow) 70%, transparent);
+    transition: translate .45s var(--spring), width .45s var(--spring);
+  }
+  .tabs > [role="tab"] {
+    display: inline-flex;
+    align-items: center;
+    gap: .5em;
+    min-block-size: var(--control);
+    padding: 0 1rem;
+    border: 0;
+    background: none;
+    color: var(--ink-3);
+    font: 500 var(--text-sm)/1 var(--font);
+    white-space: nowrap;
+    transition: color var(--dur);
+  }
+  .tabs > [role="tab"]:hover { color: var(--ink-2); }
+  .tabs > [role="tab"][aria-selected="true"] { color: var(--ink); }
+  .tab-panel { padding-top: var(--sp-4); }
+  .tab-panel:focus-visible { outline: none; }
+
+  /* ── Migas ─────────────────────────────────────────────── */
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+  }
+  .breadcrumb li { display: inline-flex; align-items: center; gap: .35rem; }
+  .breadcrumb li + li::before {
+    content: "";
+    inline-size: .9rem;
+    block-size: .9rem;
+    background: currentColor;
+    opacity: .6;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .breadcrumb a {
+    padding: .3rem .55rem;
+    border-radius: var(--r-pill);
+    color: inherit;
+    text-decoration: none;
+    transition: background var(--dur), color var(--dur);
+  }
+  .breadcrumb a:hover { color: var(--ink); background: var(--hover); }
+  .breadcrumb [aria-current] { padding: .3rem .55rem; color: var(--ink); font-weight: 500; }
+
+  /* ── Paginación ───────────────────────────────────────── */
+  .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin: 0; padding: 0; list-style: none; }
+  .pagination :is(a, button, span) {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: 2.5rem;
+    block-size: 2.5rem;
+    padding: 0 .6rem;
+    border-radius: var(--r-pill);
+    border: 1px solid transparent;
+    background: none;
+    color: var(--ink-2);
+    font: 500 var(--text-sm)/1 var(--font);
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+    transition: background var(--dur), color var(--dur), border-color var(--dur);
+  }
+  .pagination :is(a, button):hover { background: var(--hover); color: var(--ink); }
+  .pagination [aria-current] {
+    --glow: var(--accent);
+    color: var(--ink);
+    border-color: var(--line);
+    background:
+      radial-gradient(70% 50% at 50% 105%, color-mix(in oklab, var(--glow) 70%, transparent), transparent 80%),
+      radial-gradient(130% 95% at 50% 0%, var(--orb-top), var(--orb-bot) 72%);
+    box-shadow: inset 0 1px 0 var(--rim), 0 6px 16px -8px color-mix(in oklab, var(--glow) 80%, transparent);
+  }
+
+  /* ── Pasos ─────────────────────────────────────────────── */
+  .steps {
+    --glow: var(--accent);
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+  .step {
+    position: relative;
+    flex: 1;
+    display: grid;
+    justify-items: center;
+    gap: .55rem;
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--ink-3);
+    counter-increment: step;
+  }
+  .step::before {
+    content: counter(step);
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    border-radius: 50%;
+    border: 1px solid var(--line-2);
+    background: radial-gradient(130% 95% at 50% 0%, var(--orb-top), var(--orb-bot) 72%);
+    color: var(--ink-2);
+    font: 600 var(--text-sm)/1 var(--font);
+    box-shadow: inset 0 1px 0 var(--rim);
+    transition: background .3s var(--ease), color .3s, box-shadow .3s;
+  }
+  .step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 1.25rem;
+    left: calc(50% + 1.5rem);
+    right: calc(-50% + 1.5rem);
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--glow) var(--step-fill), var(--line-2) var(--step-fill));
+    transition: --step-fill .4s var(--ease);
+  }
+  .step.is-done { color: var(--ink-2); }
+  .step.is-done::before {
+    content: "✓";
+    color: var(--on-accent);
+    background: radial-gradient(100% 80% at 50% 0%, rgb(255 255 255 / .4), transparent 60%), var(--glow);
+    border-color: transparent;
+  }
+  .step.is-done::after { --step-fill: 100%; }
+  .step[aria-current="step"] { color: var(--ink); font-weight: 500; }
+  .step[aria-current="step"]::before {
+    color: var(--ink);
+    background:
+      radial-gradient(75% 48% at 50% 102%, color-mix(in oklab, var(--glow) 90%, transparent), transparent 78%),
+      radial-gradient(130% 95% at 50% 0%, var(--orb-top), var(--orb-bot) 72%);
+    box-shadow: inset 0 1px 0 var(--rim), 0 0 0 4px color-mix(in oklab, var(--glow) 18%, transparent),
+      0 10px 24px -10px color-mix(in oklab, var(--glow) 90%, transparent);
+  }
+
+  /* ── Dock con lupa (sólo CSS, con :has) ───────────────── */
+  .dock {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: .55rem;
+    padding: .6rem .7rem;
+    border-radius: var(--r-xl);
+    block-size: 4.6rem;
+  }
+  .dock > * {
+    --size: 3.2rem;
+    transition: inline-size .25s var(--ease-out), block-size .25s var(--ease-out), font-size .25s var(--ease-out), translate .25s var(--ease-out);
+  }
+  .dock > :hover { --size: 4.3rem; translate: 0 -.4rem; }
+  .dock > :has(+ :hover), .dock > :hover + * { --size: 3.75rem; translate: 0 -.2rem; }
+  .dock > :has(+ * + :hover), .dock > :hover + * + * { --size: 3.45rem; }
+  .dock-sep { align-self: stretch; inline-size: 1px; margin: .4rem .15rem; background: var(--line-2); }
+  .dock-sep:hover { translate: none; }
+
+  /* ── Barra de pestañas inferior (móvil) ───────────────── */
+  .tabbar {
+    display: flex;
+    justify-content: space-around;
+    gap: .25rem;
+    padding: .4rem;
+    border-radius: var(--r-pill);
+  }
+  .tabbar > a, .tabbar > button {
+    --glow: var(--accent);
+    flex: 1;
+    display: grid;
+    justify-items: center;
+    gap: .2rem;
+    padding: .5rem .4rem;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: none;
+    color: var(--ink-3);
+    font: 500 .7rem/1 var(--font);
+    text-decoration: none;
+    transition: color var(--dur), background var(--dur);
+  }
+  .tabbar .icon { width: 1.35rem; height: 1.35rem; }
+  .tabbar > [aria-current] {
+    color: var(--ink);
+    background: radial-gradient(60% 55% at 50% 100%, color-mix(in oklab, var(--glow) 40%, transparent), transparent 80%), var(--hover);
+  }
+
+  /* ── Menú (popover nativo) ─────────────────────────────── */
+  .menu {
+    min-inline-size: 13rem;
+    max-inline-size: min(22rem, calc(100vw - 1rem));
+    margin: 0;
+    padding: .4rem;
+    border-radius: var(--r);
+    --_bg: var(--glass-thick);
+    box-shadow: inset 0 1px 0 var(--rim), var(--shadow-3);
+  }
+  .menu-item {
+    --glow: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: 0 .75rem;
+    border: 0;
+    border-radius: var(--r-xs);
+    background: none;
+    color: var(--ink);
+    font: 400 var(--text-sm)/1.2 var(--font);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    outline: none;
+  }
+  .menu-item .icon { color: var(--ink-3); }
+  .menu-item:hover, .menu-item:focus-visible { background: var(--hover); }
+  .menu-item:hover .icon, .menu-item:focus-visible .icon { color: var(--ink); }
+  .menu-item .kbd, .menu-item .menu-end { margin-inline-start: auto; color: var(--ink-3); font-size: var(--text-xs); }
+  .menu-item.is-danger { color: var(--danger); }
+  .menu-item.is-danger .icon { color: currentColor; }
+  .menu-item.is-danger:hover { background: color-mix(in oklab, var(--danger) 14%, transparent); }
+  .menu-label { padding: .55rem .75rem .3rem; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; }
+  .menu-sep { block-size: 1px; margin: .35rem .4rem; background: var(--line); border: 0; }
+
+  /* ── Árbol ─────────────────────────────────────────────── */
+  .tree, .tree ul { margin: 0; padding: 0; list-style: none; }
+  .tree ul { margin-inline-start: 1.05rem; padding-inline-start: .65rem; border-inline-start: 1px solid var(--line); }
+  .tree summary, .tree a, .tree .tree-leaf {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-block-size: 2.1rem;
+    padding: 0 .6rem;
+    border-radius: var(--r-xs);
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    text-decoration: none;
+    list-style: none;
+    cursor: pointer;
+  }
+  .tree summary::-webkit-details-marker { display: none; }
+  .tree summary::before {
+    content: "";
+    inline-size: .9rem;
+    block-size: .9rem;
+    flex: none;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 6 6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: rotate var(--dur) var(--ease);
+  }
+  .tree details[open] > summary::before { rotate: 90deg; }
+  .tree :is(.tree-leaf, a) { padding-inline-start: 2rem; }
+  .tree .tree-leaf { cursor: default; }
+  .tree :is(summary, a, .tree-leaf):hover { background: var(--hover); color: var(--ink); }
+  .tree [aria-current] { color: var(--ink); background: color-mix(in oklab, var(--accent) 14%, transparent); }
+}
+
+/* @property para que la línea entre pasos se llene con transición */
+@property --step-fill { syntax: "<percentage>"; inherits: false; initial-value: 0%; }

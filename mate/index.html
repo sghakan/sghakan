@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-mode="night" data-mate-persist>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mate UI</title>
+<meta name="claude:search" content="Documentación interactiva de Mate, un framework de UI de vidrio esmerilado con más de 70 componentes en CSS y JavaScript sin dependencias. Se navega con un sidebar de orbes luminosos, se prueba cada componente en vivo y se copia su código. Parecido a la documentación de Bootstrap, en modo noche con paneles translúcidos, luces de colores y un panel para personalizar los tokens.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="dist/mate.css">
+<style>
+  /* Estilos propios de la documentación (no son parte de Mate) */
+  html { scroll-padding-top: 1.25rem; }
+  body { padding-inline-start: calc(5.25rem + 2rem); }
+  .docs-nav { position: fixed; z-index: 50; inset-block: 1rem; inset-inline-start: 1rem; }
+  .docs-nav.is-expanded { overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  @media (max-height: 860px) { .docs-nav { --orb: 2.65rem; gap: .6rem; } }
+  @media (max-height: 700px) { .docs-nav { --orb: 2.35rem; } }
+  main { max-inline-size: 1240px; margin-inline: auto; padding: 0 clamp(16px, 3vw, 40px) 2rem; }
+  .docs-top, .docs-scrim { display: none; }
+
+  /* Portada */
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 4vw, 4rem); align-items: center; min-block-size: min(100dvh, 62rem); padding-block: 2.5rem; }
+  .brand { display: flex; align-items: center; gap: .85rem; margin-bottom: 1.6rem; }
+  .brand-name { font: 600 2.1rem/1 var(--font-display); letter-spacing: -.03em; }
+  .hero h1 { font-size: clamp(2rem, 1.35rem + 2.2vw, 3.1rem); line-height: 1.05; margin-bottom: 1.1rem; }
+  .hero .lead { max-inline-size: 56ch; margin-bottom: 1.8rem; }
+  .hero-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 2.4rem 0 0; padding-top: 1.4rem; border-top: 1px solid var(--line); }
+  .hero-stats dt { color: var(--ink-3); font-size: var(--text-xs); }
+  .hero-stats dd { margin: .2rem 0 0; font: 600 1.65rem/1.1 var(--font-display); letter-spacing: -.02em; }
+  .stage { position: relative; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; padding: clamp(1rem, 2.4vw, 1.75rem); border-radius: var(--r-xl); isolation: isolate; }
+  .stage > .wide { grid-column: 1 / -1; }
+  .stage .card-head h4 { margin: 0; }
+  .stage-note { grid-column: 1 / -1; margin: 0; color: var(--ink-3); font-size: var(--text-xs); text-align: end; }
+  .hero-toast { position: absolute; z-index: 2; top: -2.9rem; right: -1rem; inline-size: min(19rem, 70%); animation-delay: .6s; }
+  .hero .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 1100px) {
+    .hero { grid-template-columns: minmax(0, 1fr); min-block-size: 0; }
+    .hero-toast { position: static; inline-size: auto; grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) { .stage { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 520px) { .hero-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* Escenas: algo con detalle detrás para que el vidrio se luzca */
+  .scene { position: relative; isolation: isolate; border-radius: var(--r-lg); }
+  .scene::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+    background:
+      radial-gradient(26% 38% at 18% 28%, color-mix(in oklab, var(--celeste) 75%, transparent), transparent 70%),
+      radial-gradient(22% 34% at 84% 22%, color-mix(in oklab, var(--dulce) 80%, transparent), transparent 70%),
+      radial-gradient(28% 40% at 66% 86%, color-mix(in oklab, var(--malbec) 60%, transparent), transparent 70%),
+      radial-gradient(16% 22% at 40% 70%, color-mix(in oklab, var(--yerba) 55%, transparent), transparent 70%),
+      repeating-linear-gradient(90deg, light-dark(rgb(14 18 25 / .05), rgb(255 255 255 / .05)) 0 2px, transparent 2px 44px),
+      linear-gradient(160deg, light-dark(#dbe3ee, #1a202c), light-dark(#eef1f6, #0c0f14));
+  }
+  .stage.scene::before { border: 1px solid var(--line); }
+
+  /* Secciones y demos */
+  .sec { padding-top: clamp(3.5rem, 7vw, 6rem); }
+  .sec-head { display: flex; align-items: center; gap: 1.1rem; margin-bottom: 1.6rem; }
+  .sec-head h2 { margin: 0; font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem); }
+  .sec-head p { margin: .35rem 0 0; color: var(--ink-2); max-inline-size: 62ch; }
+  .demos { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr)); }
+  .demo { display: flex; flex-direction: column; min-inline-size: 0; border-radius: var(--r-lg); border: 1px solid var(--line); background: light-dark(rgb(255 255 255 / .38), rgb(255 255 255 / .025)); box-shadow: inset 0 1px 0 var(--rim-low); }
+  .demo.wide { grid-column: 1 / -1; }
+  .demo-head { padding: 1.25rem 1.4rem 0; }
+  .demo-head h3 { margin: 0 0 .3rem; font-size: 1.15rem; }
+  .demo-head p { margin: 0; max-inline-size: 66ch; color: var(--ink-2); font-size: var(--text-sm); }
+  .demo-stage { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: .9rem; min-inline-size: 0; margin: .9rem; padding: 1.2rem; border-radius: var(--r); }
+  .demo-stage.col { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
+  .demo-stage.fill { align-items: stretch; }
+  .demo-stage.center { justify-content: center; }
+  .demo-stage.col.center { align-items: center; }
+  .demo-foot { display: flex; align-items: center; gap: .4rem; padding: .5rem .8rem; border-top: 1px solid var(--line); }
+  .demo .navbar { position: relative; top: 0; }
+  .code {
+    color-scheme: dark; position: relative; margin: 0 .8rem .8rem; padding: 1rem 1.1rem; border-radius: var(--r);
+    border: 1px solid var(--line); background: rgb(6 8 11 / .72); color: #dfe5ee;
+    font: 400 .8rem/1.65 var(--font-mono); max-block-size: 28rem; overflow: auto; white-space: pre; tab-size: 2;
+  }
+  .code .t-tag { color: #8cc4f2; } .code .t-attr { color: #f0b47a; } .code .t-str { color: #7ee0a8; } .code .t-com { color: #7d8594; }
+  .code .t-key { color: #d49af5; } .code .t-num { color: #f6c453; }
+  .snippet { position: relative; }
+  .snippet > .code { margin: 0; padding-inline-end: 3rem; }
+  .snippet > [data-copy] { position: absolute; top: .5rem; right: .5rem; z-index: 1; color: #dfe5ee; }
+
+  /* Piezas sueltas de las demos */
+  .palette-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: .8rem; inline-size: 100%; }
+  .swatch-card { display: flex; align-items: center; gap: .9rem; padding: .75rem; border-radius: var(--r); border: 1px solid var(--line); background: radial-gradient(90% 140% at 0% 100%, color-mix(in oklab, var(--glow) 20%, transparent), transparent 70%); }
+  .swatch-card strong { display: block; }
+  .swatch-card code { font-size: .72rem; }
+  .swatch-card small { display: block; margin-top: .2rem; color: var(--ink-3); font-size: var(--text-xs); }
+  .swatch-card .orb { background: radial-gradient(100% 80% at 50% 0%, rgb(255 255 255 / .45), transparent 60%), var(--glow); }
+  .surfaces > [class^="glass"] { flex: 1 1 8.5rem; display: grid; align-content: end; min-block-size: 7.5rem; font-size: var(--text-sm); }
+  .ctx-zone { display: grid; place-items: center; flex: 1 1 12rem; min-block-size: 6rem; border-radius: var(--r); border: 1.5px dashed var(--line-2); color: var(--ink-3); font-size: var(--text-sm); user-select: none; }
+  .art { aspect-ratio: 16 / 9; background:
+      radial-gradient(45% 70% at 28% 35%, color-mix(in oklab, var(--glow, var(--celeste)) 80%, transparent), transparent 70%),
+      radial-gradient(40% 60% at 78% 70%, color-mix(in oklab, var(--dulce) 60%, transparent), transparent 70%),
+      repeating-linear-gradient(135deg, rgb(255 255 255 / .06) 0 1px, transparent 1px 14px),
+      linear-gradient(160deg, #222a38, #0e1218); }
+  .cmp-layer { display: grid; place-items: center; aspect-ratio: 16 / 8; padding: 1.5rem; }
+  .cmp-flat { background: #20242b; color: #c9ced6; }
+  .cmp-flat .mock { display: flex; align-items: center; gap: .9rem; padding: 1.1rem 1.3rem; background: #31363f; border: 1px solid #444a55; font: 500 1rem/1.2 var(--font); color: #e1e5ea; }
+  .cmp-flat .mock i { inline-size: 2.6rem; block-size: 2.6rem; background: #4a515c; }
+  .cmp-layer .glass { display: flex; align-items: center; gap: .9rem; padding: 1.1rem 1.3rem; font: 600 1.05rem/1.2 var(--font-display); }
+  .cmp-layer small { display: block; font: 400 .8rem/1.3 var(--font); color: var(--ink-3); }
+  .cmp-flat small { color: #9aa1ac; }
+
+  /* Hacelo tuyo */
+  .pg { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2.5rem); padding: clamp(1.1rem, 3vw, 2rem); }
+  .pg-preview { display: grid; gap: 1rem; align-content: start; }
+  @media (max-width: 900px) { .pg { grid-template-columns: minmax(0, 1fr); } }
+
+  .api :is(td, th):first-child { white-space: nowrap; }
+  .api td { white-space: normal; min-inline-size: 16rem; }
+  .api code { font-size: .78rem; }
+  .foot { margin-top: clamp(3.5rem, 7vw, 6rem); padding-block: 2rem; border-top: 1px solid var(--line); }
+
+  @media (max-width: 760px) {
+    body { padding-inline-start: 0; }
+    .docs-nav { translate: calc(-100% - 1.5rem) 0; transition: translate .45s var(--ease-out), inline-size .5s var(--ease-out), border-radius .5s var(--ease-out); }
+    .docs-nav.is-expanded { translate: 0; }
+    .docs-nav .sidebar-toggle { display: none; }
+    .docs-top { display: flex; margin: .6rem .75rem 0; }
+    .docs-scrim { position: fixed; inset: 0; z-index: 45; background: var(--scrim); }
+    body:has(.docs-nav.is-expanded) .docs-scrim { display: block; }
+    .demo-stage { margin: .6rem; padding: .9rem; }
+    .demo-head { padding: 1.1rem 1.1rem 0; }
+  }
+</style>
+</head>
+<body>
+<!-- icons:start -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-command" viewBox="0 0 24 24"><path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6.5 6.5 0 0 1 3.5 5.5"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-3.5 8-10V5l-8-3-8 3v7c0 6.5 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="m5 7 5 5-5 5M12 19h7"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/></symbol>
+  <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 2.7s7 7.3 7 12.3a7 7 0 0 1-14 0c0-5 7-12.3 7-12.3z"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 3v4M17 5h4M5 17v4M3 19h4"/></symbol>
+  <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 22z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15.5" cy="7.5" r="1"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-x-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></symbol>
+  <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M2 9a15 15 0 0 1 20 0M12 19.5h.01"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 22V4s1.5-1 5-1 5 2 8 2 3-1 3-1v11s-1 1-3 1-5-2-8-2-5 1-5 1"/></symbol>
+  <symbol id="i-mate" viewBox="0 0 24 24"><path d="M6.4 10h11.2c.9 1.4 1.6 3.1 1.6 5a7.2 7.2 0 0 1-14.4 0c0-1.9.7-3.6 1.6-5z"/><path d="M7.6 10c.4-1.1 2.2-2 4.4-2s4 .9 4.4 2"/><path d="m13 9.2 4.6-7.2h2"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19H7a5 5 0 1 1 1.6-9.7A6 6 0 0 1 20 11.5a3.8 3.8 0 0 1-2.5 7.5z"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m21 8-9-5-9 5v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></symbol>
+  <symbol id="i-gamepad" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4M8 10v4M15 13h.01M18 11h.01"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13l3.5 7v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></symbol>
+  <symbol id="i-bar-chart" viewBox="0 0 24 24"><path d="M3 21h18M6 17v-6M11 17V5M16 17v-9M21 17v-3"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M17 6l3 3M15 8l2 2"/></symbol>
+  <symbol id="i-git" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="9" r="2.5"/><path d="M6 8.5v7M18 11.5c0 3-3 4-6 4.5-2 .3-4 .5-5.2 1.3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+  <symbol id="i-arrows-h" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></symbol>
+  <symbol id="i-wand" viewBox="0 0 24 24"><path d="m15 4 5 5L8 21l-5-5z"/><path d="m12 7 5 5M19 2v3M17.5 3.5h3"/></symbol>
+</svg>
+<!-- icons:end -->
+<div class="backdrop" aria-hidden="true"></div>
+
+<aside class="sidebar docs-nav" id="nav" data-scrollspy data-autoclose aria-label="Documentación">
+  <nav class="sidebar-group">
+    <a class="sidebar-link glow-celeste" href="#inicio" data-tip="Inicio" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-home"/></svg></span><span class="sidebar-label">Inicio</span></a>
+    <a class="sidebar-link glow-dulce" href="#fundamentos" data-tip="Fundamentos" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-droplet"/></svg></span><span class="sidebar-label">Fundamentos</span></a>
+    <a class="sidebar-link glow-sol" href="#acciones" data-tip="Acciones" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-bolt"/></svg></span><span class="sidebar-label">Acciones</span></a>
+    <a class="sidebar-link glow-celeste" href="#formularios" data-tip="Formularios" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-pencil"/></svg></span><span class="sidebar-label">Formularios</span></a>
+    <a class="sidebar-link glow-malbec" href="#navegacion" data-tip="Navegación" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-compass"/></svg></span><span class="sidebar-label">Navegación</span></a>
+  </nav>
+  <nav class="sidebar-group is-deep">
+    <a class="sidebar-link glow-yerba" href="#overlays" data-tip="Overlays" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-layers"/></svg></span><span class="sidebar-label">Overlays</span></a>
+    <a class="sidebar-link glow-brasa" href="#feedback" data-tip="Feedback" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-bell"/></svg></span><span class="sidebar-label">Feedback</span></a>
+    <a class="sidebar-link glow-yerba" href="#datos" data-tip="Datos" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-pie"/></svg></span><span class="sidebar-label">Datos</span></a>
+    <a class="sidebar-link glow-celeste" href="#infra" data-tip="Infra" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-server"/></svg></span><span class="sidebar-label">Infra</span></a>
+    <a class="sidebar-link glow-malbec" href="#rarezas" data-tip="Rarezas" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-sparkles"/></svg></span><span class="sidebar-label">Rarezas</span></a>
+  </nav>
+  <details class="sidebar-section" open>
+    <summary>Acento</summary>
+    <div class="tiles">
+      <button class="tile glow-celeste" type="button" data-accent="celeste" aria-pressed="true"><span class="orb"><svg class="icon"><use href="#i-flag"/></svg></span><span><strong>Celeste</strong><small>La bandera</small></span></button>
+      <button class="tile glow-yerba" type="button" data-accent="yerba" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-mate"/></svg></span><span><strong>Yerba</strong><small>Con palo</small></span></button>
+      <button class="tile glow-malbec" type="button" data-accent="malbec" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-droplet"/></svg></span><span><strong>Malbec</strong><small>Mendoza</small></span></button>
+      <button class="tile glow-dulce" type="button" data-accent="dulce" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-heart"/></svg></span><span><strong>Dulce</strong><small>De leche</small></span></button>
+    </div>
+  </details>
+  <div class="sidebar-foot">
+    <nav class="sidebar-group">
+      <a class="sidebar-link glow-sol" href="#personalizar" data-tip="Hacelo tuyo" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-wand"/></svg></span><span class="sidebar-label">Hacelo tuyo</span></a>
+      <a class="sidebar-link glow-brasa" href="#instalar" data-tip="Instalar" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-download"/></svg></span><span class="sidebar-label">Instalar</span></a>
+    </nav>
+    <label class="sidebar-row">Modo noche <input type="checkbox" class="switch switch-sm" data-mode-toggle checked></label>
+  </div>
+  <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-label="Panel lateral" aria-expanded="false"><svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></button>
+</aside>
+<div class="docs-scrim" aria-hidden="true"></div>
+
+<header class="navbar docs-top">
+  <button class="btn btn-ghost btn-icon" type="button" data-sidebar-toggle="#nav" aria-label="Abrir menú" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
+  <a class="navbar-brand" href="#inicio"><span class="orb orb-xs glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span>Mate</a>
+  <div class="navbar-end"><button class="btn btn-ghost btn-icon" type="button" data-open="#palette" aria-label="Buscar"><svg class="icon"><use href="#i-search"/></svg></button></div>
+</header>
+
+<main>
+  <!-- ═══════════════════ Portada ═══════════════════ -->
+  <section id="inicio" class="hero">
+    <div>
+      <div class="brand">
+        <span class="orb orb-lg glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span>
+        <span class="brand-name">Mate</span>
+        <span class="badge glow-celeste">v1.0</span>
+      </div>
+      <h1>Un framework de UI de vidrio esmerilado, con más de 70 componentes y cero dependencias.</h1>
+      <p class="lead">Lo que te da Bootstrap y lo que siempre terminás haciendo a mano: paleta de comandos, OTP, uptime, terminal, dock con lupa. Un CSS, un JS y atributos <code>data-*</code>. Vive en capas de cascada, así que convive con Tailwind sin pelearse.</p>
+      <div class="row">
+        <a class="btn btn-solid btn-lg" href="#instalar">Instalar <svg class="icon"><use href="#i-arrow-right"/></svg></a>
+        <a class="btn btn-lg" href="#acciones">Ver componentes</a>
+        <button class="btn btn-ghost" type="button" data-open="#palette"><svg class="icon"><use href="#i-search"/></svg>Buscar <span class="kbd">⌘K</span></button>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>Componentes</dt><dd>70+</dd></div>
+        <div><dt>Dependencias</dt><dd>0</dd></div>
+        <div><dt>CSS + JS, gzip</dt><dd id="stat-size">28 KB</dd></div>
+        <div><dt>Íconos</dt><dd>79</dd></div>
+      </dl>
+    </div>
+
+    <div class="stage scene" aria-label="Composición de ejemplo hecha con Mate">
+      <div class="toast hero-toast glow-yerba" role="status"><span class="orb orb-sm"><svg class="icon"><use href="#i-check"/></svg></span><div class="toast-body"><strong>Deploy listo</strong><p>main → producción en 42 s</p></div></div>
+
+      <article class="card spotlight glow-yerba">
+        <div class="card-head">
+          <span class="orb orb-sm"><svg class="icon"><use href="#i-server"/></svg></span>
+          <div class="grow"><h4>bsas-01</h4><small class="faint">Ubuntu 24.04</small></div>
+          <span class="badge glow-yerba"><span class="dot dot-pulse"></span>Operativo</span>
+        </div>
+        <div class="card-body stack" style="--gap:.9rem">
+          <div class="row spread">
+            <div class="stat"><span class="stat-label">CPU, última hora</span><span class="stat-value">38<small>%</small></span></div>
+            <div class="segmented glow-yerba" role="radiogroup" aria-label="Rango">
+              <button type="button" role="radio" aria-checked="true">1h</button>
+              <button type="button" role="radio" aria-checked="false">24h</button>
+              <button type="button" role="radio" aria-checked="false">7d</button>
+            </div>
+          </div>
+          <svg class="spark glow-yerba" data-spark="22 28 25 31 27 35 30 42 38 33 36 41 37 44 39 38" aria-label="CPU en la última hora"></svg>
+          <div class="stack" style="--gap:.55rem">
+            <div class="meter"><span>CPU</span><div class="meter-bar glow-yerba" style="--value:38"></div><span>38%</span></div>
+            <div class="meter"><span>RAM</span><div class="meter-bar glow-celeste" style="--value:61"></div><span>61%</span></div>
+            <div class="meter"><span>Disco</span><div class="meter-bar glow-sol" style="--value:82"></div><span>82%</span></div>
+          </div>
+        </div>
+      </article>
+
+      <div class="stack">
+        <article class="card">
+          <div class="card-body stack" style="--gap:.6rem; align-items:center; text-align:center">
+            <span class="stat-label">Tráfico filtrado</span>
+            <div class="gauge glow-celeste" style="--value:72" role="img" aria-label="72% del tráfico filtrado"><div class="gauge-value"><strong>1,2 Gbps</strong><small>de 1,7 Gbps</small></div></div>
+            <span class="badge glow-celeste"><svg class="icon icon-sm"><use href="#i-shield"/></svg>Mitigación activa</span>
+          </div>
+        </article>
+        <article class="card">
+          <ul class="list list-inset">
+            <li class="list-item"><span class="orb glow-sol"><svg class="icon"><use href="#i-alert"/></svg></span><span class="grow">Disco al 82%<small>bsas-01 · hace 4 min</small></span></li>
+            <li class="list-item"><span class="orb glow-yerba"><svg class="icon"><use href="#i-refresh"/></svg></span><span class="grow">mia-01 volvió<small>Caído 9 minutos</small></span></li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="tiles wide">
+        <button class="tile glow-celeste" type="button" data-toggle="button" aria-pressed="true"><span class="orb"><svg class="icon"><use href="#i-pin"/></svg></span><span><strong>Buenos Aires</strong><small>4 servicios</small></span></button>
+        <button class="tile glow-yerba" type="button" data-toggle="button" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-pin"/></svg></span><span><strong>São Paulo</strong><small>3 servicios</small></span></button>
+        <button class="tile glow-malbec" type="button" data-toggle="button" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-pin"/></svg></span><span><strong>Frankfurt</strong><small>5 servicios</small></span></button>
+        <button class="tile glow-dulce" type="button" data-toggle="button" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-pin"/></svg></span><span><strong>Miami</strong><small>2 servicios</small></span></button>
+      </div>
+      <p class="stage-note">Datos de ejemplo</p>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ Fundamentos ═══════════════════ -->
+  <section id="fundamentos" class="sec">
+    <header class="sec-head">
+      <span class="orb orb-lg glow-dulce"><svg class="icon"><use href="#i-droplet"/></svg></span>
+      <div><h2>Fundamentos</h2><p>Tokens en custom properties, colores con <code>light-dark()</code> y un solo concepto que lo une todo: la luz. Cada componente lee <code>--glow</code>.</p></div>
+    </header>
+    <div class="demos">
+      <article class="demo wide" data-nocode>
+        <div class="demo-head"><h3>Paleta</h3><p>Seis luces con nombre propio y alias semánticos. Cambiás <code>--accent</code> y todo el sistema la sigue.</p></div>
+        <div class="demo-stage">
+          <div class="palette-grid">
+            <div class="swatch-card glow-celeste"><span class="orb"></span><div><strong>Celeste</strong><code>--celeste</code><small>#74ACDF · accent, info</small></div></div>
+            <div class="swatch-card glow-yerba"><span class="orb"></span><div><strong>Yerba</strong><code>--yerba</code><small>#4FD18B · success</small></div></div>
+            <div class="swatch-card glow-sol"><span class="orb"></span><div><strong>Sol</strong><code>--sol</code><small>#F6B40E · warning</small></div></div>
+            <div class="swatch-card glow-brasa"><span class="orb"></span><div><strong>Brasa</strong><code>--brasa</code><small>#FF5A4C · danger</small></div></div>
+            <div class="swatch-card glow-malbec"><span class="orb"></span><div><strong>Malbec</strong><code>--malbec</code><small>#C56CF0 · acento alternativo</small></div></div>
+            <div class="swatch-card glow-dulce"><span class="orb"></span><div><strong>Dulce</strong><code>--dulce</code><small>#E9A15F · cálido</small></div></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo wide">
+        <div class="demo-head"><h3>Superficies</h3><p>Cuatro espesores de vidrio, el pozo hundido que agrupa orbes y su versión profunda. Todo con borde de luz arriba a la izquierda.</p></div>
+        <div class="demo-stage scene surfaces">
+          <div class="glass pad"><code>.glass</code></div>
+          <div class="glass-thin pad"><code>.glass-thin</code></div>
+          <div class="glass-thick pad"><code>.glass-thick</code></div>
+          <div class="glass-clear pad"><code>.glass-clear</code></div>
+          <div class="well">
+            <span class="orb orb-sm glow-celeste"><svg class="icon"><use href="#i-home"/></svg></span>
+            <span class="orb orb-sm orb-ghost"><svg class="icon"><use href="#i-bolt"/></svg></span>
+          </div>
+          <div class="well-deep">
+            <span class="orb orb-sm glow-yerba"><svg class="icon"><use href="#i-pie"/></svg></span>
+            <span class="orb orb-sm orb-ghost"><svg class="icon"><use href="#i-terminal"/></svg></span>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Orbes y luz</h3><p>La esfera del video: oscura, con la luz saliendo desde abajo. El color lo pone cualquier clase <code>glow-*</code>.</p></div>
+        <div class="demo-stage col">
+          <div class="row">
+            <span class="orb glow-celeste"><svg class="icon"><use href="#i-home"/></svg></span>
+            <span class="orb glow-yerba"><svg class="icon"><use href="#i-pie"/></svg></span>
+            <span class="orb glow-sol"><svg class="icon"><use href="#i-bolt"/></svg></span>
+            <span class="orb glow-brasa"><svg class="icon"><use href="#i-logout"/></svg></span>
+            <span class="orb glow-malbec"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+            <span class="orb glow-dulce"><svg class="icon"><use href="#i-heart"/></svg></span>
+          </div>
+          <div class="row">
+            <span class="orb orb-xs glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span>
+            <span class="orb orb-sm glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span>
+            <span class="orb glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span>
+            <span class="orb orb-lg glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span>
+            <span class="orb orb-xl glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Modo por subárbol</h3><p><code>data-mode="day"</code> en cualquier contenedor. Los colores usan <code>light-dark()</code>, así que cambiar de modo es sólo cambiar <code>color-scheme</code>.</p></div>
+        <div class="demo-stage">
+          <div class="cols" style="--cols:2; inline-size:100%">
+            <div class="glass pad stack" style="--gap:.75rem">
+              <strong>Noche</strong>
+              <input class="input" placeholder="Tu servidor" aria-label="Servidor, modo noche">
+              <label class="choice"><input type="checkbox" class="switch" checked> Alertas</label>
+              <button class="btn btn-solid" type="button">Guardar</button>
+            </div>
+            <div class="glass-thick pad stack" style="--gap:.75rem" data-mode="day">
+              <strong>Día</strong>
+              <input class="input" placeholder="Tu servidor" aria-label="Servidor, modo día">
+              <label class="choice"><input type="checkbox" class="switch" checked> Alertas</label>
+              <button class="btn btn-solid" type="button">Guardar</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Tipografía</h3><p>Outfit para títulos, Inter para leer y JetBrains Mono para código. Cambialas con tres tokens.</p></div>
+        <div class="demo-stage col">
+          <p class="display flush" style="font-size:var(--text-3xl); line-height:1.05; font-weight:600">Vidrio con buena letra</p>
+          <p class="lead flush">Inter para leer de corrido, con <mark>resaltado</mark>, <a href="#fundamentos">enlaces</a> y <code>código</code>.</p>
+          <p class="mono small faint flush">JetBrains Mono · 0123456789 → ≠ ≈</p>
+          <p class="small flush">Atajo: <kbd class="kbd">⌘</kbd> <kbd class="kbd">K</kbd></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ Acciones ═══════════════════ -->
+  <section id="acciones" class="sec">
+    <header class="sec-head">
+      <span class="orb orb-lg glow-sol"><svg class="icon"><use href="#i-bolt"/></svg></span>
+      <div><h2>Acciones</h2><p>Botones, grupos, controles segmentados y todo lo que se aprieta. Con resortes de verdad donde el navegador soporta <code>linear()</code>.</p></div>
+    </header>
+    <div class="demos">
+      <article class="demo">
+        <div class="demo-head"><h3>Botones</h3><p>Vidrio por defecto, sólido con luz, tinte, fantasma y enlace. Tamaños, ícono, cargando con <code>aria-busy</code>.</p></div>
+        <div class="demo-stage">
+          <button class="btn" type="button">Vidrio</button>
+          <button class="btn btn-solid" type="button">Sólido</button>
+          <button class="btn btn-tint" type="button">Tinte</button>
+          <button class="btn btn-ghost" type="button">Fantasma</button>
+          <button class="btn btn-link" type="button">Enlace</button>
+          <button class="btn btn-solid" type="button" aria-busy="true">Guardando</button>
+          <button class="btn" type="button" disabled>Deshabilitado</button>
+          <button class="btn btn-sm" type="button">Chico</button>
+          <button class="btn btn-lg" type="button">Grande <svg class="icon"><use href="#i-arrow-right"/></svg></button>
+          <button class="btn btn-icon" type="button" aria-label="Buscar"><svg class="icon"><use href="#i-search"/></svg></button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Botones con luz</h3><p>Sumale <code>glow-*</code> a cualquier botón. El sólido deja escapar la luz por abajo; el tinte la usa de fondo.</p></div>
+        <div class="demo-stage col">
+          <div class="row">
+            <button class="btn btn-solid glow-celeste" type="button">Celeste</button>
+            <button class="btn btn-solid glow-yerba" type="button">Yerba</button>
+            <button class="btn btn-solid glow-sol" type="button">Sol</button>
+            <button class="btn btn-solid glow-brasa" type="button">Brasa</button>
+            <button class="btn btn-solid glow-malbec" type="button">Malbec</button>
+          </div>
+          <div class="row">
+            <button class="btn btn-tint glow-yerba" type="button"><svg class="icon"><use href="#i-check"/></svg>Aprobar</button>
+            <button class="btn btn-tint glow-brasa" type="button"><svg class="icon"><use href="#i-trash"/></svg>Borrar</button>
+            <button class="btn btn-tint glow-malbec" type="button"><svg class="icon"><use href="#i-sparkles"/></svg>Mejorar</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Orbes en un pozo</h3><p>La columna del sidebar del video, suelta. Pasá el mouse: el tooltip sale a la derecha.</p></div>
+        <div class="demo-stage scene center" style="gap:1.5rem">
+          <div class="well">
+            <button class="orb glow-celeste" type="button" data-tip="Inicio" data-tip-pos="right" aria-label="Inicio"><svg class="icon"><use href="#i-home"/></svg></button>
+            <button class="orb orb-ghost" type="button" data-tip="Energía" data-tip-pos="right" aria-label="Energía"><svg class="icon"><use href="#i-bolt"/></svg></button>
+            <button class="orb orb-ghost" type="button" data-tip="Bases" data-tip-pos="right" aria-label="Bases"><svg class="icon"><use href="#i-database"/></svg></button>
+          </div>
+          <div class="well-deep">
+            <button class="orb glow-yerba" type="button" data-tip="Métricas" data-tip-pos="right" aria-label="Métricas"><svg class="icon"><use href="#i-pie"/></svg></button>
+            <button class="orb orb-ghost" type="button" data-tip="Consola" data-tip-pos="right" aria-label="Consola"><svg class="icon"><use href="#i-terminal"/></svg></button>
+            <button class="orb glow-brasa" type="button" data-tip="Salir" data-tip-pos="right" aria-label="Salir"><svg class="icon"><use href="#i-logout"/></svg></button>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Grupos y botón dividido</h3><p>El menú del botón dividido es un <code>popover</code> nativo: se cierra con Esc o tocando afuera, y Mate lo posiciona.</p></div>
+        <div class="demo-stage">
+          <div class="btn-group" role="group" aria-label="Vista">
+            <button class="btn btn-icon" type="button" aria-label="Grilla"><svg class="icon"><use href="#i-grid"/></svg></button>
+            <button class="btn btn-icon" type="button" aria-label="Lista"><svg class="icon"><use href="#i-menu"/></svg></button>
+            <button class="btn btn-icon" type="button" aria-label="Calendario"><svg class="icon"><use href="#i-calendar"/></svg></button>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-solid" type="button"><svg class="icon"><use href="#i-git"/></svg>Deployar</button>
+            <button class="btn btn-solid btn-icon" type="button" popovertarget="menu-deploy" aria-label="Más opciones de deploy"><svg class="icon"><use href="#i-chevron-down"/></svg></button>
+          </div>
+          <div class="menu" id="menu-deploy" popover data-placement="bottom-end">
+            <button class="menu-item" type="button"><svg class="icon"><use href="#i-git"/></svg>Deployar otra rama</button>
+            <button class="menu-item" type="button"><svg class="icon"><use href="#i-refresh"/></svg>Rehacer el último</button>
+            <hr class="menu-sep">
+            <button class="menu-item is-danger" type="button"><svg class="icon"><use href="#i-x-circle"/></svg>Cancelar en curso</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Control segmentado</h3><p>Una gota de vidrio que se desliza con resorte hasta la opción elegida.</p></div>
+        <div class="demo-stage col">
+          <div class="segmented" role="radiogroup" aria-label="Vista">
+            <button type="button" role="radio" aria-checked="true"><svg class="icon icon-sm"><use href="#i-grid"/></svg>Grilla</button>
+            <button type="button" role="radio" aria-checked="false"><svg class="icon icon-sm"><use href="#i-menu"/></svg>Lista</button>
+            <button type="button" role="radio" aria-checked="false"><svg class="icon icon-sm"><use href="#i-calendar"/></svg>Calendario</button>
+          </div>
+          <div class="segmented glow-yerba" role="radiogroup" aria-label="Período">
+            <button type="button" role="radio" aria-checked="false">1h</button>
+            <button type="button" role="radio" aria-checked="true">24h</button>
+            <button type="button" role="radio" aria-checked="false">7 días</button>
+            <button type="button" role="radio" aria-checked="false">30 días</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Toggle, copiar y teclas</h3><p><code>data-toggle="button"</code> alterna <code>aria-pressed</code>. <code>data-copy</code> copia y avisa.</p></div>
+        <div class="demo-stage">
+          <button class="btn" type="button" data-toggle="button" aria-pressed="true"><svg class="icon"><use href="#i-bell"/></svg>Alertas</button>
+          <button class="btn glow-sol" type="button" data-toggle="button" aria-pressed="false"><svg class="icon"><use href="#i-star"/></svg>Favorito</button>
+          <button class="btn btn-icon" type="button" data-copy='<link rel="stylesheet" href="mate.css">' data-tip="Copiar el link" aria-label="Copiar el link"><svg class="icon icon-copy"><use href="#i-copy"/></svg><svg class="icon icon-done"><use href="#i-check"/></svg></button>
+          <span class="small faint">Buscar <kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd> · Guardar <kbd class="kbd">Ctrl</kbd><kbd class="kbd">S</kbd></span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ Formularios ═══════════════════ -->
+  <section id="formularios" class="sec">
+    <header class="sec-head">
+      <span class="orb orb-lg glow-celeste"><svg class="icon"><use href="#i-pencil"/></svg></span>
+      <div><h2>Formularios</h2><p>Controles nativos con ropa nueva. Validación con <code>:user-invalid</code>, textarea que crece sola y select de vidrio donde el navegador lo permite.</p></div>
+    </header>
+    <div class="demos">
+      <article class="demo">
+        <div class="demo-head"><h3>Campos</h3><p>Etiqueta, ayuda y error que aparece sólo después de que la persona tocó el campo.</p></div>
+        <div class="demo-stage col fill">
+          <div class="field">
+            <label class="label" for="f-name">Nombre del servidor</label>
+            <input class="input" id="f-name" placeholder="bsas-01">
+            <span class="hint">Minúsculas y guiones. Lo vas a ver en las alertas.</span>
+          </div>
+          <div class="field">
+            <label class="label" for="f-mail">Email para alertas</label>
+            <input class="input" id="f-mail" type="email" required placeholder="vos@dominio.com">
+            <span class="hint">Escribí algo inválido y salí del campo.</span>
+            <span class="error">Eso no parece un email.</span>
+          </div>
+          <label class="input-wrap input-pill">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <input type="search" placeholder="Buscar servidores" aria-label="Buscar servidores">
+            <kbd class="kbd">/</kbd>
+          </label>
+          <div class="input-group">
+            <span class="addon">https://</span>
+            <input class="input" placeholder="status.tudominio.com" aria-label="Dominio">
+            <button class="btn btn-solid" type="button">Verificar</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Texto largo y selección</h3><p>La textarea crece con <code>field-sizing: content</code>. En Chromium el desplegable del select también es de vidrio.</p></div>
+        <div class="demo-stage col fill">
+          <div class="field">
+            <label class="label" for="f-notes">Notas del incidente</label>
+            <textarea class="textarea" id="f-notes" placeholder="Escribí varias líneas y mirá cómo crece."></textarea>
+          </div>
+          <div class="field">
+            <label class="label" for="f-region">Región</label>
+            <select class="select" id="f-region">
+              <option>Buenos Aires</option>
+              <option>São Paulo</option>
+              <option>Santiago</option>
+              <option>Miami</option>
+              <option>Frankfurt</option>
+            </select>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Checks, radios y switches</h3><p>El switch es el del video: perilla blanca, carril hundido y luz cuando se prende.</p></div>
+        <div class="demo-stage col">
+          <label class="choice"><input type="checkbox" class="check" checked> Avisarme por email</label>
+          <label class="choice"><input type="checkbox" class="check"> <span>Avisarme por Telegram<small>Necesitás vincular el bot</small></span></label>
+          <label class="choice"><input type="checkbox" class="check" id="f-indet"> Estado indeterminado</label>
+          <div class="row" role="radiogroup" aria-label="Frecuencia de chequeo">
+            <label class="choice"><input type="radio" class="radio" name="freq" checked> 30 s</label>
+            <label class="choice"><input type="radio" class="radio" name="freq"> 1 min</label>
+            <label class="choice"><input type="radio" class="radio" name="freq"> 5 min</label>
+          </div>
+          <label class="choice"><input type="checkbox" class="switch" checked> Monitoreo activo</label>
+          <label class="choice"><input type="checkbox" class="switch glow-yerba" checked> Mantenimiento silencioso</label>
+          <label class="choice"><input type="checkbox" class="switch switch-sm glow-brasa"> Pausar todo</label>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Rango y contador</h3><p>El relleno del range se pinta solo y cualquier <code>&lt;output for&gt;</code> se actualiza.</p></div>
+        <div class="demo-stage col fill">
+          <div class="field">
+            <div class="range-head"><label class="label" for="r-cpu">Umbral de alerta de CPU</label><output for="r-cpu">80%</output></div>
+            <input type="range" class="range" id="r-cpu" min="0" max="100" value="80" data-suffix="%">
+          </div>
+          <div class="field">
+            <div class="range-head"><label class="label" for="r-logs">Retención de logs</label><output for="r-logs">14 días</output></div>
+            <input type="range" class="range glow-yerba" id="r-logs" min="1" max="90" value="14" data-suffix=" días">
+          </div>
+          <div class="row spread">
+            <span class="label">Réplicas</span>
+            <div class="stepper">
+              <button type="button" data-step="-1" aria-label="Restar una"><svg class="icon"><use href="#i-minus"/></svg></button>
+              <input type="number" value="3" min="1" max="12" aria-label="Réplicas">
+              <button type="button" data-step="1" aria-label="Sumar una"><svg class="icon"><use href="#i-plus"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Código de verificación y puntaje</h3><p>El OTP avanza solo, retrocede con borrar y reparte lo que pegues. El puntaje no usa JS.</p></div>
+        <div class="demo-stage col">
+          <div class="otp" role="group" aria-label="Código de verificación">
+            <input inputmode="numeric" maxlength="1" placeholder=" " aria-label="Dígito 1">
+            <input inputmode="numeric" maxlength="1" placeholder=" " aria-label="Dígito 2">
+            <input inputmode="numeric" maxlength="1" placeholder=" " aria-label="Dígito 3">
+            <span class="otp-sep">–</span>
+            <input inputmode="numeric" maxlength="1" placeholder=" " aria-label="Dígito 4">
+            <input inputmode="numeric" maxlength="1" placeholder=" " aria-label="Dígito 5">
+            <input inputmode="numeric" maxlength="1" placeholder=" " aria-label="Dígito 6">
+          </div>
+          <span class="hint">Probá pegar 482913.</span>
+          <fieldset class="rating" aria-label="Puntaje">
+            <input type="radio" name="stars" id="star-5" value="5"><label for="star-5"><span class="sr-only">5 estrellas</span></label>
+            <input type="radio" name="stars" id="star-4" value="4" checked><label for="star-4"><span class="sr-only">4 estrellas</span></label>
+            <input type="radio" name="stars" id="star-3" value="3"><label for="star-3"><span class="sr-only">3 estrellas</span></label>
+            <input type="radio" name="stars" id="star-2" value="2"><label for="star-2"><span class="sr-only">2 estrellas</span></label>
+            <input type="radio" name="stars" id="star-1" value="1"><label for="star-1"><span class="sr-only">1 estrella</span></label>
+          </fieldset>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Etiquetas y color</h3><p>Enter o coma agrega, borrar con el campo vacío quita la última.</p></div>
+        <div class="demo-stage col fill">
+          <div class="field">
+            <label class="label" for="f-tags">Etiquetas del servidor</label>
+            <div class="tags-input">
+              <span class="tag" data-value="producción">producción<button type="button" data-tag-remove aria-label="Quitar producción">×</button></span>
+              <span class="tag glow-yerba" data-value="nginx">nginx<button type="button" data-tag-remove aria-label="Quitar nginx">×</button></span>
+              <input id="f-tags" placeholder="Agregá con Enter">
+            </div>
+          </div>
+          <div class="field">
+            <span class="label">Color del nodo</span>
+            <div class="swatches" role="radiogroup" aria-label="Color del nodo">
+              <input type="radio" class="swatch glow-celeste" name="node-color" aria-label="Celeste" checked>
+              <input type="radio" class="swatch glow-yerba" name="node-color" aria-label="Yerba">
+              <input type="radio" class="swatch glow-sol" name="node-color" aria-label="Sol">
+              <input type="radio" class="swatch glow-brasa" name="node-color" aria-label="Brasa">
+              <input type="radio" class="swatch glow-malbec" name="node-color" aria-label="Malbec">
+              <input type="radio" class="swatch glow-dulce" name="node-color" aria-label="Dulce">
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Zona para soltar archivos</h3><p>Arrastrá algo encima o hacé click. Lista los archivos con su tamaño.</p></div>
+        <div class="demo-stage col fill">
+          <label class="dropzone">
+            <input type="file" multiple>
+            <span class="orb glow-celeste"><svg class="icon"><use href="#i-upload"/></svg></span>
+            <strong>Soltá tus backups acá</strong>
+            <span>o hacé click para elegirlos</span>
+            <span class="dropzone-files"></span>
+          </label>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ Navegación ═══════════════════ -->
+  <section id="navegacion" class="sec">
+    <header class="sec-head">
+      <span class="orb orb-lg glow-malbec"><svg class="icon"><use href="#i-compass"/></svg></span>
+      <div><h2>Navegación</h2><p>Del sidebar del video a la barra de pestañas del celular, pasando por menús contextuales y un dock con lupa hecho sólo con <code>:has()</code>.</p></div>
+    </header>
+    <div class="demos">
+      <article class="demo wide">
+        <div class="demo-head"><h3>Sidebar de vidrio</h3><p>El del video con nuestro toque: riel de orbes que se abre en panel, tooltips cuando está cerrado, pozos para agrupar, baldosas desplegables y el switch de modo noche. El menú de esta página es este mismo componente.</p></div>
+        <div class="demo-stage scene" style="min-block-size:42rem; align-items:stretch; padding-block:1.5rem">
+          <aside class="sidebar is-expanded" aria-label="Panel de ejemplo">
+            <nav class="sidebar-group">
+              <button class="sidebar-link glow-celeste" type="button" aria-current="page" data-tip="Inicio" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-home"/></svg></span><span class="sidebar-label">Inicio</span></button>
+              <button class="sidebar-link" type="button" data-tip="Energía" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-bolt"/></svg></span><span class="sidebar-label">Energía</span></button>
+              <button class="sidebar-link" type="button" data-tip="Almacenamiento" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-database"/></svg></span><span class="sidebar-label">Almacenamiento</span></button>
+              <button class="sidebar-link" type="button" data-tip="Alertas" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-bell"/></svg></span><span class="sidebar-label">Alertas</span></button>
+            </nav>
+            <nav class="sidebar-group is-deep">
+              <button class="sidebar-link glow-yerba is-active" type="button" data-tip="Métricas" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-pie"/></svg></span><span class="sidebar-label">Métricas</span></button>
+              <button class="sidebar-link" type="button" data-tip="Cámaras" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-image"/></svg></span><span class="sidebar-label">Cámaras</span></button>
+              <button class="sidebar-link" type="button" data-tip="Ajustes" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-sliders"/></svg></span><span class="sidebar-label">Ajustes</span></button>
+              <button class="sidebar-link" type="button" data-tip="Más" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-chevron-down"/></svg></span><span class="sidebar-label">Más</span></button>
+            </nav>
+            <details class="sidebar-section" open>
+              <summary>Ambientes</summary>
+              <div class="tiles">
+                <button class="tile glow-malbec" type="button"><span class="orb"><svg class="icon"><use href="#i-moon"/></svg></span><span><strong>Dormitorio</strong><small>3 equipos</small></span></button>
+                <button class="tile glow-dulce" type="button"><span class="orb"><svg class="icon"><use href="#i-bolt"/></svg></span><span><strong>Cocina</strong><small>2 equipos</small></span></button>
+                <button class="tile glow-malbec" type="button"><span class="orb"><svg class="icon"><use href="#i-music"/></svg></span><span><strong>Living</strong><small>5 equipos</small></span></button>
+                <button class="tile glow-sol" type="button"><span class="orb"><svg class="icon"><use href="#i-droplet"/></svg></span><span><strong>Baño</strong><small>3 equipos</small></span></button>
+              </div>
+            </details>
+            <div class="sidebar-foot">
+              <nav class="sidebar-group">
+                <button class="sidebar-link" type="button" data-tip="Perfil" data-tip-pos="right"><span class="avatar glow-malbec">LP</span><span class="sidebar-label">Perfil</span></button>
+                <button class="sidebar-link glow-brasa is-active" type="button" data-tip="Salir" data-tip-pos="right"><span class="orb"><svg class="icon"><use href="#i-logout"/></svg></span><span class="sidebar-label">Salir</span></button>
+              </nav>
+              <label class="sidebar-row">Modo noche <input type="checkbox" class="switch switch-sm" checked></label>
+            </div>
+            <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-label="Panel lateral" aria-expanded="true"><svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></button>
+          </aside>
+          <div class="grow stack" style="--gap:.4rem; align-self:center; padding:2rem">
+            <p class="faint flush">Miércoles 16 de diciembre</p>
+            <p class="display flush" style="font-size:var(--text-3xl); line-height:1.05; font-weight:600">Buenas noches</p>
+            <p class="muted flush">Hay 3 equipos encendidos en el living.</p>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo wide">
+        <div class="demo-head"><h3>Barra superior</h3><p>Pegajosa, de vidrio y en forma de píldora. Si no entran los links, se deslizan.</p></div>
+        <div class="demo-stage scene col fill" style="justify-content:center; min-block-size:9rem">
+          <nav class="navbar" aria-label="Principal">
+            <a class="navbar-brand" href="#navegacion"><span class="orb orb-xs glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span>Mate</a>
+            <ul class="navbar-links">
+              <li><a href="#navegacion" aria-current="page">Panel</a></li>
+              <li><a href="#navegacion">Servidores</a></li>
+              <li><a href="#navegacion">Alertas</a></li>
+              <li><a href="#navegacion">Equipo</a></li>
+            </ul>
+            <div class="navbar-end">
+              <button class="btn btn-ghost btn-icon has-count" type="button" aria-label="Notificaciones, 3 nuevas"><svg class="icon"><use href="#i-bell"/></svg><span class="count">3</span></button>
+              <span class="avatar avatar-sm glow-malbec">LP</span>
+            </div>
+          </nav>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Pestañas</h3><p>Accesibles con flechas, Inicio y Fin. La línea de luz se desliza hasta la pestaña activa.</p></div>
+        <div class="demo-stage col fill">
+          <div class="tabs" role="tablist" aria-label="Detalle del servidor">
+            <button type="button" role="tab" aria-selected="true" aria-controls="tp-1" id="tab-1">Resumen</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="tp-2" id="tab-2">Procesos</button>
+            <button type="button" role="tab" aria-selected="false" aria-controls="tp-3" id="tab-3">Red</button>
+          </div>
+          <div class="tab-panel small muted" id="tp-1" role="tabpanel" aria-labelledby="tab-1">41 días encendido, 3 servicios y ninguna alerta abierta.</div>
+          <div class="tab-panel small muted" id="tp-2" role="tabpanel" aria-labelledby="tab-2" hidden>nginx, node y postgres. El más pesado es postgres, con 1,2 GB.</div>
+          <div class="tab-panel small muted" id="tp-3" role="tabpanel" aria-labelledby="tab-3" hidden>Entran 84 Mbps, salen 31 Mbps. 12 ms hasta Buenos Aires.</div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Migas y paginación</h3><p>La página actual es un orbe con luz, como en el sidebar.</p></div>
+        <div class="demo-stage col">
+          <nav aria-label="Ruta">
+            <ol class="breadcrumb">
+              <li><a href="#navegacion">Panel</a></li>
+              <li><a href="#navegacion">Servidores</a></li>
+              <li><span aria-current="page">bsas-01</span></li>
+            </ol>
+          </nav>
+          <nav aria-label="Páginas">
+            <ul class="pagination">
+              <li><button type="button" aria-label="Anterior"><svg class="icon"><use href="#i-chevron-left"/></svg></button></li>
+              <li><button type="button">1</button></li>
+              <li><button type="button" aria-current="page">2</button></li>
+              <li><button type="button">3</button></li>
+              <li><span>…</span></li>
+              <li><button type="button">9</button></li>
+              <li><button type="button" aria-label="Siguiente"><svg class="icon"><use href="#i-chevron-right"/></svg></button></li>
+            </ul>
+          </nav>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Pasos</h3><p>Para asistentes de configuración. La línea entre pasos se llena con transición gracias a <code>@property</code>.</p></div>
+        <div class="demo-stage col fill">
+          <ol class="steps" id="wizard">
+            <li class="step is-done">Cuenta</li>
+            <li class="step" aria-current="step">Servidor</li>
+            <li class="step">Alertas</li>
+            <li class="step">Listo</li>
+          </ol>
+          <div class="row" style="justify-content:center">
+            <button class="btn btn-sm" type="button" data-steps="#wizard" data-go="prev">Atrás</button>
+            <button class="btn btn-sm btn-solid" type="button" data-steps="#wizard" data-go="next">Siguiente</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Dock</h3><p>Lupa al estilo macOS sin una línea de JS: el vecino de un ícono con hover se agranda con <code>:has(+ :hover)</code>.</p></div>
+        <div class="demo-stage scene center" style="min-block-size:11rem; align-items:flex-end">
+          <nav class="dock" aria-label="Accesos">
+            <button class="orb glow-celeste" type="button" data-tip="Inicio" aria-label="Inicio"><svg class="icon"><use href="#i-home"/></svg></button>
+            <button class="orb glow-yerba" type="button" data-tip="Métricas" aria-label="Métricas"><svg class="icon"><use href="#i-activity"/></svg></button>
+            <button class="orb glow-sol" type="button" data-tip="Alertas" aria-label="Alertas"><svg class="icon"><use href="#i-bell"/></svg></button>
+            <button class="orb glow-malbec" type="button" data-tip="Consola" aria-label="Consola"><svg class="icon"><use href="#i-terminal"/></svg></button>
+            <span class="dock-sep"></span>
+            <button class="orb glow-dulce" type="button" data-tip="Ajustes" aria-label="Ajustes"><svg class="icon"><use href="#i-sliders"/></svg></button>
+          </nav>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Barra inferior</h3><p>La de las apps de celular. La pestaña activa tiene un charco de luz debajo.</p></div>
+        <div class="demo-stage scene center">
+          <nav class="tabbar" aria-label="Secciones" style="inline-size:min(100%, 24rem)">
+            <button type="button" aria-current="page"><svg class="icon"><use href="#i-home"/></svg>Inicio</button>
+            <button type="button"><svg class="icon"><use href="#i-server"/></svg>Servidores</button>
+            <button type="button"><svg class="icon"><use href="#i-bell"/></svg>Alertas</button>
+            <button type="button"><svg class="icon"><use href="#i-user"/></svg>Perfil</button>
+          </nav>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Menú y menú contextual</h3><p>Los dos son <code>popover</code> nativos. Se navegan con flechas; el contextual aparece donde hacés click derecho.</p></div>
+        <div class="demo-stage">
+          <button class="btn" type="button" popovertarget="menu-actions"><svg class="icon"><use href="#i-more"/></svg>Acciones</button>
+          <div class="menu" id="menu-actions" popover>
+            <div class="menu-label">bsas-01</div>
+            <button class="menu-item" type="button"><svg class="icon"><use href="#i-refresh"/></svg>Reiniciar<span class="kbd">R</span></button>
+            <button class="menu-item" type="button"><svg class="icon"><use href="#i-terminal"/></svg>Abrir consola<span class="kbd">C</span></button>
+            <button class="menu-item" type="button"><svg class="icon"><use href="#i-copy"/></svg>Copiar IP</button>
+            <hr class="menu-sep">
+            <button class="menu-item is-danger" type="button"><svg class="icon"><use href="#i-trash"/></svg>Eliminar servidor</button>
+          </div>
+          <div class="ctx-zone" data-contextmenu="#menu-context">Click derecho acá</div>
+          <div class="menu" id="menu-context" popover>
+            <button class="menu-item" type="button"><svg class="icon"><use href="#i-pencil"/></svg>Renombrar</button>
+            <button class="menu-item" type="button"><svg class="icon"><use href="#i-link"/></svg>Copiar enlace</button>
+            <button class="menu-item" type="button"><svg class="icon"><use href="#i-folder"/></svg>Mover a…</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Árbol</h3><p><code>details</code> anidados: abre y cierra sin JS, con la flecha que gira.</p></div>
+        <div class="demo-stage col fill">
+          <ul class="tree">
+            <li>
+              <details open>
+                <summary><svg class="icon icon-sm"><use href="#i-folder"/></svg>/etc</summary>
+                <ul>
+                  <li>
+                    <details open>
+                      <summary><svg class="icon icon-sm"><use href="#i-folder"/></svg>nginx</summary>
+                      <ul>
+                        <li><span class="tree-leaf"><svg class="icon icon-sm"><use href="#i-file"/></svg>nginx.conf</span></li>
+                        <li><a href="#navegacion" aria-current="true"><svg class="icon icon-sm"><use href="#i-file"/></svg>sites-enabled/mate.conf</a></li>
+                      </ul>
+                    </details>
+                  </li>
+                  <li><span class="tree-leaf"><svg class="icon icon-sm"><use href="#i-file"/></svg>hosts</span></li>
+                </ul>
+              </details>
+            </li>
+            <li>
+              <details>
+                <summary><svg class="icon icon-sm"><use href="#i-folder"/></svg>/var/log</summary>
+                <ul><li><span class="tree-leaf"><svg class="icon icon-sm"><use href="#i-file"/></svg>syslog</span></li></ul>
+              </details>
+            </li>
+          </ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ Overlays ═══════════════════ -->
+  <section id="overlays" class="sec">
+    <header class="sec-head">
+      <span class="orb orb-lg glow-yerba"><svg class="icon"><use href="#i-layers"/></svg></span>
+      <div><h2>Overlays</h2><p><code>dialog</code> y <code>popover</code> nativos: foco atrapado, Esc y capa superior gratis. Las entradas y salidas se animan con <code>@starting-style</code>, sin JS.</p></div>
+    </header>
+    <div class="demos">
+      <article class="demo">
+        <div class="demo-head"><h3>Modal</h3><p>Con un formulario <code>method="dialog"</code>: Crear lo cierra y devuelve el valor.</p></div>
+        <div class="demo-stage">
+          <button class="btn btn-solid" type="button" data-open="#dlg-new"><svg class="icon"><use href="#i-plus"/></svg>Nuevo servidor</button>
+          <dialog class="dialog" id="dlg-new" aria-labelledby="dlg-new-title">
+            <form class="dialog-body" method="dialog">
+              <div class="dialog-head">
+                <span class="orb glow-celeste"><svg class="icon"><use href="#i-server"/></svg></span>
+                <div><h3 id="dlg-new-title">Nuevo servidor</h3><p>Instalás el agente y en un minuto lo ves acá.</p></div>
+                <button class="btn btn-ghost btn-icon dialog-close" type="button" data-close aria-label="Cerrar"><svg class="icon"><use href="#i-x"/></svg></button>
+              </div>
+              <div class="stack">
+                <div class="field"><label class="label" for="dn-name">Nombre</label><input class="input" id="dn-name" placeholder="bsas-02"></div>
+                <div class="field"><label class="label" for="dn-region">Región</label><select class="select" id="dn-region"><option>Buenos Aires</option><option>São Paulo</option><option>Miami</option></select></div>
+              </div>
+              <div class="dialog-foot">
+                <button class="btn btn-ghost" type="button" data-close>Cancelar</button>
+                <button class="btn btn-solid" value="ok">Crear</button>
+              </div>
+            </form>
+          </dialog>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Confirmación</h3><p>Diálogo chico y centrado para lo que no tiene vuelta atrás.</p></div>
+        <div class="demo-stage">
+          <button class="btn btn-tint glow-brasa" type="button" data-open="#dlg-delete"><svg class="icon"><use href="#i-trash"/></svg>Eliminar servidor</button>
+          <dialog class="dialog dialog-sm dialog-center" id="dlg-delete" aria-labelledby="dlg-delete-title">
+            <div class="dialog-body">
+              <span class="orb orb-lg glow-brasa"><svg class="icon"><use href="#i-alert"/></svg></span>
+              <h3 id="dlg-delete-title">¿Eliminar bsas-01?</h3>
+              <p>Se borran 41 días de métricas. No hay vuelta atrás.</p>
+              <div class="dialog-foot">
+                <button class="btn" type="button" data-close>Cancelar</button>
+                <button class="btn btn-solid glow-brasa" type="button" data-close>Eliminar</button>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Cajón y hoja inferior</h3><p>El mismo <code>dialog</code>, anclado a un borde. La hoja tiene su manija para que se entienda en el celular.</p></div>
+        <div class="demo-stage">
+          <button class="btn" type="button" data-open="#drawer-filters"><svg class="icon"><use href="#i-filter"/></svg>Filtros</button>
+          <button class="btn" type="button" data-open="#sheet-share"><svg class="icon"><use href="#i-send"/></svg>Compartir</button>
+          <dialog class="drawer" id="drawer-filters" aria-labelledby="drawer-filters-title">
+            <div class="drawer-body">
+              <div class="dialog-head"><h3 id="drawer-filters-title">Filtros</h3><button class="btn btn-ghost btn-icon dialog-close" type="button" data-close aria-label="Cerrar"><svg class="icon"><use href="#i-x"/></svg></button></div>
+              <div class="field">
+                <span class="label">Estado</span>
+                <div class="chips">
+                  <button class="chip glow-yerba" type="button" data-toggle="button" aria-pressed="true">Operativo</button>
+                  <button class="chip glow-sol" type="button" data-toggle="button" aria-pressed="false">Degradado</button>
+                  <button class="chip glow-brasa" type="button" data-toggle="button" aria-pressed="false">Caído</button>
+                </div>
+              </div>
+              <div class="field"><label class="label" for="df-region">Región</label><select class="select" id="df-region"><option>Todas</option><option>Buenos Aires</option><option>São Paulo</option></select></div>
+              <label class="choice"><input type="checkbox" class="switch" checked> Sólo con alertas abiertas</label>
+              <div class="row" style="margin-top:auto">
+                <button class="btn btn-ghost grow" type="button" data-close>Limpiar</button>
+                <button class="btn btn-solid grow" type="button" data-close>Aplicar</button>
+              </div>
+            </div>
+          </dialog>
+          <dialog class="drawer drawer-bottom" id="sheet-share" aria-labelledby="sheet-share-title">
+            <div class="drawer-body" style="padding-top:2rem">
+              <h3 class="flush" id="sheet-share-title">Compartir estado</h3>
+              <p class="muted small flush">Un link público con el uptime de los últimos 90 días.</p>
+              <div class="input-group">
+                <input class="input" value="https://status.ejemplo.com/bsas-01" readonly aria-label="Link público">
+                <button class="btn btn-solid" type="button" data-copy="https://status.ejemplo.com/bsas-01" data-tip="Copiar">Copiar</button>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Popover</h3><p>Para explicar algo sin sacar a nadie de lo que está haciendo.</p></div>
+        <div class="demo-stage">
+          <button class="btn" type="button" popovertarget="pop-p95"><svg class="icon"><use href="#i-info"/></svg>¿Qué es p95?</button>
+          <div class="popover" id="pop-p95" popover>
+            <strong>Latencia p95</strong>
+            <p class="muted">El 95% de los pedidos respondió más rápido que este número. Es mejor termómetro que el promedio.</p>
+            <button class="btn btn-sm btn-tint" type="button" popovertarget="pop-p95" popovertargetaction="hide">Entendido</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Tooltips</h3><p>Sólo CSS: <code>data-tip</code> y, si querés, <code>data-tip-pos</code>.</p></div>
+        <div class="demo-stage center" style="padding-block:2.5rem">
+          <button class="btn" type="button" data-tip="Arriba">Arriba</button>
+          <button class="btn" type="button" data-tip="Derecha" data-tip-pos="right">Derecha</button>
+          <button class="btn" type="button" data-tip="Abajo" data-tip-pos="bottom">Abajo</button>
+          <button class="btn" type="button" data-tip="Izquierda" data-tip-pos="left">Izquierda</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Toasts</h3><p>Con <code>data-toast</code> o <code>Mate.toast()</code>. Se pausan al pasar el mouse.</p></div>
+        <div class="demo-stage">
+          <button class="btn btn-tint glow-yerba" type="button" data-toast='{"title":"Deploy listo","body":"main → producción en 42 s","glow":"yerba","icon":"check"}'>Éxito</button>
+          <button class="btn btn-tint glow-sol" type="button" data-toast='{"title":"Disco al 82%","body":"bsas-01 · /var se está llenando","glow":"sol","icon":"alert"}'>Aviso</button>
+          <button class="btn btn-tint glow-brasa" type="button" data-toast='{"title":"mia-01 no responde","body":"3 chequeos fallidos seguidos","glow":"brasa","icon":"x"}'>Error</button>
+          <button class="btn" type="button" data-toast='{"title":"Recordatorio","body":"El certificado vence en 12 días","icon":"bell"}'>Info</button>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Paleta de comandos</h3><p>Abrila con <kbd class="kbd">⌘</kbd><kbd class="kbd">K</kbd> o <kbd class="kbd">Ctrl</kbd><kbd class="kbd">K</kbd>. Busca sin tildes, se maneja con flechas y Enter.</p></div>
+        <div class="demo-stage">
+          <button class="btn" type="button" data-open="#palette"><svg class="icon"><use href="#i-command"/></svg>Abrir paleta <span class="kbd">⌘K</span></button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ Feedback ═══════════════════ -->
+  <section id="feedback" class="sec">
+    <header class="sec-head">
+      <span class="orb orb-lg glow-brasa"><svg class="icon"><use href="#i-bell"/></svg></span>
+      <div><h2>Feedback</h2><p>Avisos, insignias, progreso y esperas. El color siempre dice lo mismo: yerba anda, sol ojo, brasa se rompió.</p></div>
+    </header>
+    <div class="demos">
+      <article class="demo wide">
+        <div class="demo-head"><h3>Avisos y banner</h3><p><code>data-dismiss</code> los cierra con una salida suave.</p></div>
+        <div class="demo-stage col fill">
+          <div class="banner glow-yerba"><span class="dot dot-pulse"></span><strong>Todos los sistemas operativos</strong><span class="faint">Actualizado hace 30 s</span></div>
+          <div class="cols" style="--cols:2">
+            <div class="alert" role="status"><span class="orb"><svg class="icon"><use href="#i-info"/></svg></span><div class="alert-body"><strong>Mantenimiento programado</strong><p>El domingo a las 3:00 reiniciamos los nodos de São Paulo.</p></div></div>
+            <div class="alert alert-success" role="status"><span class="orb"><svg class="icon"><use href="#i-check-circle"/></svg></span><div class="alert-body"><strong>Backup completo</strong><p>postgres · 2,1 GB · hace 6 min</p></div></div>
+            <div class="alert alert-warning" role="status"><span class="orb"><svg class="icon"><use href="#i-alert"/></svg></span><div class="alert-body"><strong>Certificado por vencer</strong><p>status.ejemplo.com vence en 12 días.</p></div></div>
+            <div class="alert alert-danger" role="alert"><span class="orb"><svg class="icon"><use href="#i-x-circle"/></svg></span><div class="alert-body"><strong>mia-01 está caído</strong><p>Último latido hace 3 minutos.</p></div><button class="btn btn-ghost btn-icon" type="button" data-dismiss aria-label="Cerrar aviso"><svg class="icon"><use href="#i-x"/></svg></button></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Insignias, puntos y contadores</h3><p>El punto con pulso es para lo que está vivo ahora.</p></div>
+        <div class="demo-stage col">
+          <div class="row">
+            <span class="badge">Neutra</span>
+            <span class="badge glow-yerba"><span class="dot dot-pulse"></span>En línea</span>
+            <span class="badge glow-sol">Degradado</span>
+            <span class="badge badge-solid glow-brasa">Caído</span>
+            <span class="badge badge-outline glow-malbec">Beta</span>
+          </div>
+          <div class="row" style="--gap:1.25rem">
+            <span class="dot dot-pulse" role="img" aria-label="Activo"></span>
+            <span class="dot dot-idle" role="img" aria-label="Inactivo"></span>
+            <span class="dot dot-off" role="img" aria-label="Apagado"></span>
+            <span class="dot dot-muted" role="img" aria-label="Sin datos"></span>
+            <button class="orb glow-celeste has-count" type="button" aria-label="Mensajes, 12 sin leer"><svg class="icon"><use href="#i-message"/></svg><span class="count">12</span></button>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Progreso</h3><p>Barra con luz, indeterminada y apilada para repartir un total.</p></div>
+        <div class="demo-stage col fill">
+          <div class="stack" style="--gap:.45rem">
+            <div class="row spread small"><span>Subiendo backup</span><span class="mono">64%</span></div>
+            <div class="progress" style="--value:64" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" aria-label="Subiendo backup"></div>
+          </div>
+          <div class="progress progress-lg glow-yerba" style="--value:92" role="progressbar" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100" aria-label="Migración"></div>
+          <div class="progress progress-indeterminate glow-malbec" role="progressbar" aria-label="Cargando"></div>
+          <div class="stack" style="--gap:.5rem">
+            <div class="progress-stack" role="img" aria-label="Disco: 48% sistema, 22% logs, 12% backups, 18% libre">
+              <i class="glow-celeste" style="--value:48"></i><i class="glow-sol" style="--value:22"></i><i class="glow-malbec" style="--value:12"></i><i style="--value:18"></i>
+            </div>
+            <div class="row small faint" style="--gap:1rem"><span><span class="dot glow-celeste"></span> Sistema</span><span><span class="dot glow-sol"></span> Logs</span><span><span class="dot glow-malbec"></span> Backups</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Anillos</h3><p>Un <code>conic-gradient</code> con máscara. Le pasás <code>--value</code> y listo.</p></div>
+        <div class="demo-stage center" style="gap:1.5rem">
+          <div class="ring" style="--value:38" role="img" aria-label="CPU 38%"><span>38%<small>CPU</small></span></div>
+          <div class="ring glow-yerba" style="--value:61" role="img" aria-label="RAM 61%"><span>61%<small>RAM</small></span></div>
+          <div class="ring glow-sol" style="--value:82" role="img" aria-label="Disco 82%"><span>82%<small>Disco</small></span></div>
+          <div class="ring glow-malbec" style="--value:99; --size:7rem; --track:.7rem" role="img" aria-label="SLA 99%"><span>99%<small>SLA</small></span></div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Carga y esqueleto</h3><p>Spinner, puntos y el esqueleto con brillo para cuando todavía no hay datos.</p></div>
+        <div class="demo-stage col fill">
+          <div class="row" style="--gap:1.75rem">
+            <span class="spinner" role="status" aria-label="Cargando"></span>
+            <span class="spinner glow-yerba" style="--size:2.4rem" role="status" aria-label="Cargando"></span>
+            <span class="dots glow-malbec" role="status" aria-label="Cargando"><i></i><i></i><i></i></span>
+          </div>
+          <div class="row row-nowrap" style="--gap:.9rem">
+            <span class="skeleton skeleton-circle" style="inline-size:3rem; block-size:3rem"></span>
+            <div class="grow"><span class="skeleton skeleton-text" style="inline-size:60%"></span><span class="skeleton skeleton-text" style="inline-size:88%"></span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Estado vacío</h3><p>Para cuando no hay nada que mostrar, que también es una buena noticia.</p></div>
+        <div class="demo-stage col fill">
+          <div class="empty">
+            <span class="orb orb-lg glow-yerba"><svg class="icon"><use href="#i-check-circle"/></svg></span>
+            <h4>Todo tranquilo</h4>
+            <p>No hay alertas abiertas. Andá a cebarte un mate.</p>
+            <button class="btn btn-sm" type="button">Ver historial</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ Datos ═══════════════════ -->
+  <section id="datos" class="sec">
+    <header class="sec-head">
+      <span class="orb orb-lg glow-yerba"><svg class="icon"><use href="#i-pie"/></svg></span>
+      <div><h2>Datos</h2><p>Tarjetas, listas, tablas que se ordenan, calendario, carrusel y las baldosas del video.</p></div>
+    </header>
+    <div class="demos">
+      <article class="demo">
+        <div class="demo-head"><h3>Tarjetas</h3><p>Con imagen, pie y efecto al pasar el mouse; o como cifra destacada con sparkline.</p></div>
+        <div class="demo-stage">
+          <div class="cols" style="--cols:2; inline-size:100%">
+            <article class="card card-interactive">
+              <div class="card-media art glow-celeste" role="img" aria-label="Ilustración abstracta"></div>
+              <div class="card-body">
+                <span class="badge glow-celeste">Guía</span>
+                <h4 style="margin:.6rem 0 .3rem">Monitoreá un VPS en 5 minutos</h4>
+                <p class="small muted">Instalás el agente, elegís umbrales y listo.</p>
+              </div>
+              <div class="card-foot"><span class="avatar avatar-sm glow-dulce">MA</span><span class="small">Mati A.</span><span class="push small faint">4 min</span></div>
+            </article>
+            <article class="card">
+              <div class="card-body stack" style="--gap:.8rem">
+                <div class="stat">
+                  <span class="stat-label"><svg class="icon icon-sm"><use href="#i-users"/></svg>Usuarios activos</span>
+                  <span class="stat-value">2.481</span>
+                  <span class="delta">12,4% contra la semana pasada</span>
+                </div>
+                <svg class="spark glow-celeste" data-spark="12 14 13 17 16 19 18 22 21 24 23 27" aria-label="Usuarios activos, últimos 12 días"></svg>
+                <div class="stat">
+                  <span class="stat-label">Tiempo de respuesta</span>
+                  <span class="stat-value">184<small> ms</small></span>
+                  <span class="delta is-down">8% más lento</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Baldosas</h3><p>Los "ambientes" del video: orbe con luz, título y detalle. Se aprietan y se quedan prendidas.</p></div>
+        <div class="demo-stage scene col fill" style="justify-content:center">
+          <div class="tiles">
+            <button class="tile glow-malbec" type="button" data-toggle="button" aria-pressed="true"><span class="orb"><svg class="icon"><use href="#i-moon"/></svg></span><span><strong>Dormitorio</strong><small>3 equipos</small></span></button>
+            <button class="tile glow-dulce" type="button" data-toggle="button" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-bolt"/></svg></span><span><strong>Cocina</strong><small>2 equipos</small></span></button>
+            <button class="tile glow-malbec" type="button" data-toggle="button" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-music"/></svg></span><span><strong>Living</strong><small>5 equipos</small></span></button>
+            <button class="tile glow-sol" type="button" data-toggle="button" aria-pressed="false"><span class="orb"><svg class="icon"><use href="#i-droplet"/></svg></span><span><strong>Baño</strong><small>3 equipos</small></span></button>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Avatares</h3><p>Iniciales sobre degradé de luz, estado en la esquina y grupos que se apilan.</p></div>
+        <div class="demo-stage">
+          <span class="avatar avatar-sm glow-celeste">AG</span>
+          <span class="avatar glow-yerba">MA<span class="dot"></span></span>
+          <span class="avatar avatar-lg glow-malbec">LP<span class="dot dot-idle"></span></span>
+          <span class="avatar avatar-xl glow-dulce">JR</span>
+          <div class="avatar-group">
+            <span class="avatar avatar-more">+4</span>
+            <span class="avatar glow-sol">CF</span>
+            <span class="avatar glow-brasa">VB</span>
+            <span class="avatar glow-celeste">NS</span>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Lista</h3><p>Filas de ajustes con switch, enlace o insignia. <code>list-inset</code> las separa con aire en vez de líneas.</p></div>
+        <div class="demo-stage col fill">
+          <div class="card">
+            <ul class="list list-inset">
+              <li><label class="list-item"><span class="orb glow-celeste"><svg class="icon"><use href="#i-bell"/></svg></span><span class="grow">Notificaciones<small>Email y Telegram</small></span><input type="checkbox" class="switch" checked></label></li>
+              <li><a class="list-item" href="#datos"><span class="orb glow-yerba"><svg class="icon"><use href="#i-shield"/></svg></span><span class="grow">Seguridad<small>2FA activado</small></span><span class="list-end">Ver<svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></span></a></li>
+              <li><button class="list-item" type="button"><span class="orb glow-malbec"><svg class="icon"><use href="#i-key"/></svg></span><span class="grow">Claves de API<small>Tres activas</small></span><span class="list-end"><span class="badge">3</span><svg class="icon icon-sm"><use href="#i-chevron-right"/></svg></span></button></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo wide">
+        <div class="demo-head"><h3>Tabla ordenable</h3><p>Click en un encabezado con <code>aria-sort</code> para ordenar (entiende números dentro del texto). El check del encabezado marca todas las filas.</p></div>
+        <div class="demo-stage col fill">
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col"><input type="checkbox" class="check" data-check-all aria-label="Seleccionar todas"></th>
+                  <th scope="col" aria-sort="none" tabindex="0">Servidor</th>
+                  <th scope="col" aria-sort="none" tabindex="0">Región</th>
+                  <th scope="col">Estado</th>
+                  <th scope="col" class="num" aria-sort="descending" tabindex="0">CPU</th>
+                  <th scope="col" class="num" aria-sort="none" tabindex="0">Latencia</th>
+                  <th scope="col" class="num" aria-sort="none" tabindex="0">Uptime</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><input type="checkbox" class="check" aria-label="Seleccionar fra-01"></td><td><strong>fra-01</strong></td><td>Frankfurt</td><td><span class="badge glow-sol">Degradado</span></td><td class="num" data-value="91">91%</td><td class="num" data-value="188">188 ms</td><td class="num" data-value="99.41">99,41%</td></tr>
+                <tr><td><input type="checkbox" class="check" aria-label="Seleccionar sp-02"></td><td><strong>sp-02</strong></td><td>São Paulo</td><td><span class="badge glow-yerba">Operativo</span></td><td class="num" data-value="54">54%</td><td class="num" data-value="31">31 ms</td><td class="num" data-value="99.95">99,95%</td></tr>
+                <tr><td><input type="checkbox" class="check" aria-label="Seleccionar bsas-01"></td><td><strong>bsas-01</strong></td><td>Buenos Aires</td><td><span class="badge glow-yerba">Operativo</span></td><td class="num" data-value="38">38%</td><td class="num" data-value="12">12 ms</td><td class="num" data-value="99.98">99,98%</td></tr>
+                <tr><td><input type="checkbox" class="check" aria-label="Seleccionar scl-01"></td><td><strong>scl-01</strong></td><td>Santiago</td><td><span class="badge glow-yerba">Operativo</span></td><td class="num" data-value="22">22%</td><td class="num" data-value="28">28 ms</td><td class="num" data-value="100">100%</td></tr>
+                <tr><td><input type="checkbox" class="check" aria-label="Seleccionar mia-01"></td><td><strong>mia-01</strong></td><td>Miami</td><td><span class="badge badge-solid glow-brasa">Caído</span></td><td class="num" data-value="0">—</td><td class="num" data-value="9999">—</td><td class="num" data-value="97.10">97,10%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Línea de tiempo</h3><p>Cada evento toma la luz de su clase <code>glow-*</code>.</p></div>
+        <div class="demo-stage col fill">
+          <ol class="timeline">
+            <li class="glow-brasa"><strong>mia-01 dejó de responder</strong><time datetime="03:12">03:12</time><p>Tres chequeos HTTP fallidos desde dos regiones.</p></li>
+            <li class="glow-sol"><strong>Se abrió el incidente</strong><time datetime="03:13">03:13</time><p>Avisamos por Telegram a la guardia.</p></li>
+            <li class="glow-celeste"><strong>Reinicio del servicio</strong><time datetime="03:19">03:19</time></li>
+            <li class="glow-yerba"><strong>Resuelto</strong><time datetime="03:21">03:21</time><p>Nueve minutos de caída en total.</p></li>
+          </ol>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Acordeón</h3><p><code>details</code> con <code>name</code>: sólo uno abierto a la vez, nativo. La altura se anima donde hay <code>interpolate-size</code>.</p></div>
+        <div class="demo-stage col fill">
+          <div class="accordion">
+            <details name="faq" open><summary>¿Necesito un build?</summary><div class="accordion-body"><p>No. Un <code>&lt;link&gt;</code> y un <code>&lt;script&gt;</code>. El build del repo sólo une archivos y minifica.</p></div></details>
+            <details name="faq"><summary>¿Anda con Tailwind?</summary><div class="accordion-body"><p>Sí. Mate vive en <code>@layer mate.*</code>; si cargás Tailwind después, sus utilidades ganan siempre.</p></div></details>
+            <details name="faq"><summary>¿Y si el vidrio pone lenta la máquina?</summary><div class="accordion-body"><p>Poné <code>data-glass="off"</code> en cualquier contenedor y queda sólido. También respeta <code>prefers-reduced-transparency</code>.</p></div></details>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Calendario</h3><p>Se dibuja solo con <code>data-calendar</code>, en el idioma del documento. Emite <code>mate:change</code> al elegir.</p></div>
+        <div class="demo-stage center">
+          <div class="calendar" data-calendar data-value="2026-12-18" aria-label="Ventana de mantenimiento"></div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Clave y valor, chips</h3><p>Para fichas técnicas y filtros rápidos.</p></div>
+        <div class="demo-stage col fill">
+          <dl class="kv">
+            <dt>IP</dt><dd class="mono">203.0.113.42</dd>
+            <dt>Sistema</dt><dd>Ubuntu 24.04 LTS</dd>
+            <dt>Kernel</dt><dd class="mono">6.8.0-49</dd>
+            <dt>Encendido</dt><dd>hace 41 días</dd>
+          </dl>
+          <div class="chips">
+            <button class="chip" type="button" data-toggle="button" aria-pressed="true">Todos</button>
+            <button class="chip glow-yerba" type="button" data-toggle="button" aria-pressed="false"><span class="dot"></span>Operativos</button>
+            <button class="chip glow-sol" type="button" data-toggle="button" aria-pressed="false"><span class="dot dot-idle"></span>Degradados</button>
+            <button class="chip glow-brasa" type="button" data-toggle="button" aria-pressed="false"><span class="dot dot-off"></span>Caídos</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo wide">
+        <div class="demo-head"><h3>Carrusel</h3><p>Scroll nativo con snap. Botones, flechas del teclado y puntos que siguen la posición.</p></div>
+        <div class="demo-stage col fill">
+          <div class="carousel">
+            <div class="carousel-track" aria-label="Plantillas">
+              <article class="card"><div class="card-media art glow-celeste"></div><div class="card-body"><strong>Status page</strong><p class="small muted flush">Uptime público con incidentes.</p></div></article>
+              <article class="card"><div class="card-media art glow-yerba"></div><div class="card-body"><strong>Panel de VPS</strong><p class="small muted flush">CPU, RAM, disco y alertas.</p></div></article>
+              <article class="card"><div class="card-media art glow-malbec"></div><div class="card-body"><strong>Ingreso</strong><p class="small muted flush">Con OTP y modo día.</p></div></article>
+              <article class="card"><div class="card-media art glow-sol"></div><div class="card-body"><strong>Precios</strong><p class="small muted flush">Tres planes y una cinta.</p></div></article>
+              <article class="card"><div class="card-media art glow-brasa"></div><div class="card-body"><strong>Incidentes</strong><p class="small muted flush">Línea de tiempo y estado.</p></div></article>
+              <article class="card"><div class="card-media art glow-dulce"></div><div class="card-body"><strong>Novedades</strong><p class="small muted flush">Changelog con etiquetas.</p></div></article>
+            </div>
+            <div class="carousel-nav">
+              <div class="carousel-dots"></div>
+              <button class="btn btn-icon btn-sm" type="button" data-carousel="prev" aria-label="Anterior"><svg class="icon"><use href="#i-chevron-left"/></svg></button>
+              <button class="btn btn-icon btn-sm" type="button" data-carousel="next" aria-label="Siguiente"><svg class="icon"><use href="#i-chevron-right"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ Infra ═══════════════════ -->
+  <section id="infra" class="sec">
+    <header class="sec-head">
+      <span class="orb orb-lg glow-celeste"><svg class="icon"><use href="#i-server"/></svg></span>
+      <div><h2>Infra</h2><p>Nuestro toque: lo que usamos todos los días para mirar servidores y que ningún framework trae. Uptime, medidores, gauge, sparklines, latencia y terminal.</p></div>
+    </header>
+    <div class="demos">
+      <article class="demo wide">
+        <div class="demo-head"><h3>Uptime</h3><p>Un caracter por día en <code>data-uptime</code>: <code>u</code> anda, <code>d</code> degradado, <code>x</code> caído, <code>-</code> sin datos. En contenedores angostos muestra sólo los últimos días (container queries).</p></div>
+        <div class="demo-stage col fill" style="gap:1.5rem">
+          <div class="uptime" data-uptime="uuuuuuuuuuuuuuuuuuuuuuudduuuuuuuuuuuuuuuuuuuuuuxuuuuuuuuuuuuuduuuuuuuuuuuuuuuuuuuuuuuuuuuu">
+            <div class="uptime-head"><strong>api.ejemplo.com</strong><span class="tone glow-yerba">99,94% de uptime</span></div>
+            <div class="uptime-bars"></div>
+            <div class="uptime-foot"><span data-md="Hace 45 días" data-sm="Hace 30 días">Hace 90 días</span><span>Hoy</span></div>
+          </div>
+          <div class="uptime" data-uptime="------uuuuuuuudduuuuuuuuuuuuuuuuuduuuuuuxuuuuuuuuuuudduuuuuuuuuuuuuuuuuxuuuuuduuuuuuuuuuuu">
+            <div class="uptime-head"><strong>panel.ejemplo.com</strong><span class="tone glow-sol">99,71% de uptime</span></div>
+            <div class="uptime-bars"></div>
+            <div class="uptime-foot"><span data-md="Hace 45 días" data-sm="Hace 30 días">Hace 90 días</span><span>Hoy</span></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Tarjeta de servidor</h3><p>Medidores segmentados, sparkline con <code>data-spark</code> y señal de latencia. Con reflejo que sigue al mouse.</p></div>
+        <div class="demo-stage col fill">
+          <article class="card spotlight glow-yerba">
+            <div class="card-head">
+              <span class="orb orb-sm"><svg class="icon"><use href="#i-server"/></svg></span>
+              <div class="grow"><h4>sp-02</h4><small class="faint">São Paulo · Debian 12</small></div>
+              <span class="ping"><span class="signal" data-level="4"><i></i><i></i><i></i><i></i></span>31 ms</span>
+            </div>
+            <div class="card-body stack" style="--gap:.6rem">
+              <svg class="spark glow-yerba" data-spark="40 44 41 52 48 61 57 54 63 58 66 62 70 64 59 61" aria-label="Tráfico de las últimas dos horas"></svg>
+              <div class="meter"><span>CPU</span><div class="meter-bar glow-yerba" style="--value:54"></div><span>54%</span></div>
+              <div class="meter"><span>RAM</span><div class="meter-bar glow-celeste" style="--value:71"></div><span>71%</span></div>
+              <div class="meter"><span>Disco</span><div class="meter-bar glow-malbec" style="--value:43"></div><span>43%</span></div>
+            </div>
+            <div class="card-foot"><span class="badge glow-yerba"><span class="dot dot-pulse"></span>Operativo</span><span class="push small faint">Último latido hace 4 s</span></div>
+          </article>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Gauge</h3><p>Medio círculo con aguja. <code>--value</code> de 0 a 100 y el color que quieras.</p></div>
+        <div class="demo-stage center col" style="gap:1.25rem">
+          <div class="gauge glow-celeste" style="--value:72" role="img" aria-label="72% del tráfico filtrado"><div class="gauge-value"><strong>72%</strong><small>tráfico filtrado</small></div></div>
+          <div class="row center" style="--gap:1.25rem; justify-content:center">
+            <div class="gauge glow-brasa" style="--value:91; inline-size:9.5rem" role="img" aria-label="CPU 91%"><div class="gauge-value"><strong>91%</strong><small>CPU</small></div></div>
+            <div class="gauge glow-yerba" style="--value:34; inline-size:9.5rem" role="img" aria-label="Disco 34%"><div class="gauge-value"><strong>34%</strong><small>Disco</small></div></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo wide">
+        <div class="demo-head"><h3>Terminal</h3><p>Siempre de noche, aunque la página esté de día. Colores por nivel de log y cursor que titila.</p></div>
+        <div class="demo-stage col fill">
+          <div class="terminal">
+            <div class="terminal-bar"><i></i><i></i><i></i><span>root@bsas-01 · journalctl</span></div>
+<pre><span class="t-prompt">$</span> journalctl -u nginx -f
+<span class="t-dim">03:12:04</span> <span class="t-info">INFO</span>  upstream api_backend ok · 12 ms
+<span class="t-dim">03:12:09</span> <span class="t-warn">WARN</span>  respuesta lenta en /api/v1/metrics · 1840 ms
+<span class="t-dim">03:12:15</span> <span class="t-err">ERR </span>  connect() failed (111: Connection refused) · mia-01:8080
+<span class="t-dim">03:12:21</span> <span class="t-ok">OK  </span>  mia-01 volvió después de 3 reintentos
+<span class="t-prompt">$</span> <span class="t-cursor"></span></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo wide">
+        <div class="demo-head"><h3>Latencia y tráfico</h3><p>Señal de cuatro barras con <code>data-level</code> y un mini gráfico de barras hecho con <code>--h</code>.</p></div>
+        <div class="demo-stage col fill">
+          <div class="row">
+            <span class="ping"><span class="signal" data-level="4"><i></i><i></i><i></i><i></i></span>Buenos Aires · 12 ms</span>
+            <span class="ping"><span class="signal" data-level="3"><i></i><i></i><i></i><i></i></span>São Paulo · 31 ms</span>
+            <span class="ping"><span class="signal" data-level="2"><i></i><i></i><i></i><i></i></span>Miami · 142 ms</span>
+            <span class="ping"><span class="signal" data-level="1"><i></i><i></i><i></i><i></i></span>Frankfurt · 288 ms</span>
+          </div>
+          <div class="stack" style="--gap:.45rem">
+            <div class="row spread small"><span class="muted">Pedidos por minuto, última hora</span><strong class="mono">1.284 rpm</strong></div>
+            <div class="bars glow-celeste" role="img" aria-label="Pedidos por minuto: estable con un pico a los 40 minutos"><i style="--h:42"></i><i style="--h:46"></i><i style="--h:44"></i><i style="--h:48"></i><i style="--h:45"></i><i style="--h:50"></i><i style="--h:47"></i><i style="--h:52"></i><i style="--h:49"></i><i style="--h:51"></i><i style="--h:48"></i><i style="--h:53"></i><i style="--h:50"></i><i style="--h:55"></i><i style="--h:52"></i><i style="--h:57"></i><i style="--h:54"></i><i style="--h:58"></i><i style="--h:56"></i><i style="--h:60"></i><i style="--h:74"></i><i class="is-peak" style="--h:92"></i><i style="--h:71"></i><i style="--h:59"></i><i style="--h:55"></i><i style="--h:57"></i><i style="--h:53"></i><i style="--h:56"></i><i style="--h:54"></i><i style="--h:58"></i></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ Rarezas ═══════════════════ -->
+  <section id="rarezas" class="sec">
+    <header class="sec-head">
+      <span class="orb orb-lg glow-malbec"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+      <div><h2>Rarezas</h2><p>Los componentes que casi nunca están en un framework y que siempre terminás buscando en CodePen.</p></div>
+    </header>
+    <div class="demos">
+      <article class="demo wide">
+        <div class="demo-head"><h3>Marquesina</h3><p>Infinita y sin saltos: Mate duplica el contenido una vez y lo marca <code>aria-hidden</code>. Se frena al pasar el mouse.</p></div>
+        <div class="demo-stage col fill">
+          <div class="marquee" style="--speed:40s">
+            <div class="marquee-track">
+              <span class="chip glow-yerba"><span class="dot"></span>bsas-01 · 12 ms</span>
+              <span class="chip glow-yerba"><span class="dot"></span>sp-02 · 31 ms</span>
+              <span class="chip glow-sol"><span class="dot dot-idle"></span>fra-01 · 188 ms</span>
+              <span class="chip glow-yerba"><span class="dot"></span>scl-01 · 28 ms</span>
+              <span class="chip glow-brasa"><span class="dot dot-off"></span>mia-01 · sin respuesta</span>
+              <span class="chip glow-yerba"><span class="dot"></span>mvd-01 · 17 ms</span>
+              <span class="chip glow-yerba"><span class="dot"></span>lim-01 · 64 ms</span>
+            </div>
+          </div>
+          <div class="marquee marquee-reverse" style="--speed:60s">
+            <div class="marquee-track">
+              <span class="chip">capas de cascada</span><span class="chip">light-dark()</span><span class="chip">@starting-style</span><span class="chip">popover</span><span class="chip">:has()</span><span class="chip">container queries</span><span class="chip">linear() easing</span><span class="chip">@property</span><span class="chip">field-sizing</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Antes y después</h3><p>Un range invisible mueve <code>--pos</code> y un <code>clip-path</code> hace el resto. Arrastrá.</p></div>
+        <div class="demo-stage col fill">
+          <div class="compare">
+            <div class="cmp-layer cmp-flat"><div class="mock"><i></i><span>Sin Mate<small>Gris, plano, cuadrado</small></span></div></div>
+            <div class="cmp-layer scene"><div class="glass"><span class="orb glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span><span>Con Mate<small>Vidrio, luz y resortes</small></span></div></div>
+            <span class="orb orb-sm compare-handle"><svg class="icon"><use href="#i-arrows-h"/></svg></span>
+            <input type="range" value="50" aria-label="Comparar antes y después">
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Pila de notificaciones</h3><p>Apiladas como en el celular; se abren en abanico al pasar el mouse o con el foco.</p></div>
+        <div class="demo-stage col fill" style="padding-bottom:2rem">
+          <div class="notif-stack" tabindex="0" style="--n:2" aria-label="3 notificaciones">
+            <div class="toast glow-yerba"><span class="orb orb-sm"><svg class="icon"><use href="#i-check"/></svg></span><div class="toast-body"><strong>Deploy listo</strong><p>main → producción</p></div></div>
+            <div class="toast glow-sol"><span class="orb orb-sm"><svg class="icon"><use href="#i-alert"/></svg></span><div class="toast-body"><strong>Disco al 82%</strong><p>bsas-01 · /var</p></div></div>
+            <div class="toast glow-celeste"><span class="orb orb-sm"><svg class="icon"><use href="#i-message"/></svg></span><div class="toast-body"><strong>Nuevo comentario</strong><p>Lu: "¿Lo reinicio?"</p></div></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Reflejo que sigue al puntero</h3><p><code>.spotlight</code> en cualquier superficie. Un <code>radial-gradient</code> y dos variables que actualiza Mate.</p></div>
+        <div class="demo-stage">
+          <div class="cols" style="--cols:2; inline-size:100%">
+            <article class="card spotlight glow-celeste"><div class="card-body"><span class="orb"><svg class="icon"><use href="#i-sparkles"/></svg></span><h4 style="margin:.8rem 0 .3rem">Pasá el mouse</h4><p class="small muted">La luz te sigue.</p></div></article>
+            <article class="card spotlight glow-malbec"><div class="card-body"><span class="orb"><svg class="icon"><use href="#i-droplet"/></svg></span><h4 style="margin:.8rem 0 .3rem">Otra luz</h4><p class="small muted">El color sale de <code>--glow</code>, como todo.</p></div></article>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>El cebador</h3><p>Un loader con forma de mate, vapor incluido. Para las esperas largas, que se hacen más cortas con un amargo.</p></div>
+        <div class="demo-stage col center" style="gap:1.25rem; padding-block:2rem">
+          <div class="loader-mate" role="status" aria-label="Cebando"><i class="steam"></i><i class="steam"></i><i class="steam"></i><i class="bombilla"></i><i class="gourd"></i></div>
+          <p class="shimmer-text flush">Cebando el próximo deploy…</p>
+        </div>
+      </article>
+
+      <article class="demo">
+        <div class="demo-head"><h3>Cinta en la esquina</h3><p>Para marcar lo nuevo o lo recomendado sin gritar.</p></div>
+        <div class="demo-stage col fill">
+          <article class="card has-ribbon">
+            <span class="ribbon glow-yerba">Nuevo</span>
+            <div class="card-body stack" style="--gap:.5rem">
+              <span class="faint small">Plan Equipo</span>
+              <span class="stat-value">US$ 12<small>/mes</small></span>
+              <p class="small muted flush">Hasta 20 servidores y alertas ilimitadas.</p>
+              <button class="btn btn-solid btn-block glow-yerba" type="button">Probar 14 días</button>
+            </div>
+          </article>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ Hacelo tuyo ═══════════════════ -->
+  <section id="personalizar" class="sec">
+    <header class="sec-head">
+      <span class="orb orb-lg glow-sol"><svg class="icon"><use href="#i-wand"/></svg></span>
+      <div><h2>Hacelo tuyo</h2><p>Todo es un token. Mové los controles: cambia la página entera, no sólo esta caja. Abajo tenés el CSS listo para copiar.</p></div>
+    </header>
+    <div class="pg glass">
+      <div class="stack" style="--gap:1.25rem">
+        <div class="field">
+          <span class="label">Acento</span>
+          <div class="swatches" role="radiogroup" aria-label="Acento">
+            <input type="radio" class="swatch glow-celeste" name="pg-accent" data-accent="celeste" aria-label="Celeste" checked>
+            <input type="radio" class="swatch glow-yerba" name="pg-accent" data-accent="yerba" aria-label="Yerba">
+            <input type="radio" class="swatch glow-sol" name="pg-accent" data-accent="sol" aria-label="Sol">
+            <input type="radio" class="swatch glow-brasa" name="pg-accent" data-accent="brasa" aria-label="Brasa">
+            <input type="radio" class="swatch glow-malbec" name="pg-accent" data-accent="malbec" aria-label="Malbec">
+            <input type="radio" class="swatch glow-dulce" name="pg-accent" data-accent="dulce" aria-label="Dulce">
+          </div>
+        </div>
+        <div class="field">
+          <div class="range-head"><label class="label" for="pg-blur">Desenfoque del vidrio</label><output for="pg-blur">22px</output></div>
+          <input type="range" class="range" id="pg-blur" min="0" max="48" value="22" data-suffix="px">
+        </div>
+        <div class="field">
+          <div class="range-head"><label class="label" for="pg-sat">Saturación detrás del vidrio</label><output for="pg-sat">170%</output></div>
+          <input type="range" class="range" id="pg-sat" min="100" max="260" value="170" data-suffix="%">
+        </div>
+        <div class="field">
+          <div class="range-head"><label class="label" for="pg-radius">Radio de las esquinas</label><output for="pg-radius">26px</output></div>
+          <input type="range" class="range" id="pg-radius" min="6" max="40" value="26" data-suffix="px">
+        </div>
+        <label class="choice"><input type="checkbox" class="switch" data-mode-toggle checked> Modo noche</label>
+        <label class="choice"><input type="checkbox" class="switch" id="pg-glass"> Vidrio apagado</label>
+        <button class="btn btn-sm" type="button" id="pg-reset" style="align-self:flex-start"><svg class="icon"><use href="#i-refresh"/></svg>Restablecer</button>
+      </div>
+      <div class="pg-preview">
+        <div class="card">
+          <div class="card-head">
+            <span class="orb glow-accent"><svg class="icon"><use href="#i-mate"/></svg></span>
+            <div class="grow"><h4>Tu tema</h4><small class="faint">Así se ve con tus tokens</small></div>
+            <span class="badge glow-accent">Vista previa</span>
+          </div>
+          <div class="card-body stack" style="--gap:1rem">
+            <div class="segmented" role="radiogroup" aria-label="Ejemplo">
+              <button type="button" role="radio" aria-checked="true">Hoy</button>
+              <button type="button" role="radio" aria-checked="false">Semana</button>
+              <button type="button" role="radio" aria-checked="false">Mes</button>
+            </div>
+            <div class="progress" style="--value:68" role="progressbar" aria-valuenow="68" aria-valuemin="0" aria-valuemax="100" aria-label="Ejemplo de progreso"></div>
+            <div class="row">
+              <button class="btn btn-solid" type="button">Primario</button>
+              <button class="btn" type="button">Secundario</button>
+              <input type="checkbox" class="switch" checked aria-label="Ejemplo de switch">
+            </div>
+          </div>
+        </div>
+        <div class="snippet">
+          <pre class="code" id="pg-css"></pre>
+          <button class="btn btn-ghost btn-icon btn-sm" type="button" data-copy-target="#pg-css" data-copy data-tip="Copiar CSS" aria-label="Copiar CSS"><svg class="icon icon-copy"><use href="#i-copy"/></svg><svg class="icon icon-done"><use href="#i-check"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════ Instalar ═══════════════════ -->
+  <section id="instalar" class="sec">
+    <header class="sec-head">
+      <span class="orb orb-lg glow-brasa"><svg class="icon"><use href="#i-download"/></svg></span>
+      <div><h2>Instalar</h2><p>Dos archivos y un atributo. Sin npm, sin build, sin dependencias. Si después querés tocar el código fuente, el build es un script de Node de 50 líneas.</p></div>
+    </header>
+    <div class="cols" style="--cols:3">
+      <div class="glass pad stack" style="--gap:.8rem">
+        <h3 class="flush">Traé los archivos</h3>
+        <p class="small muted flush">Copiá <code>dist/mate.css</code> y <code>dist/mate.js</code> a tu proyecto.</p>
+        <div class="snippet">
+<pre class="code" data-lang="html">&lt;link rel="stylesheet" href="mate.css"&gt;
+&lt;script src="mate.js" defer&gt;&lt;/script&gt;</pre>
+          <button class="btn btn-ghost btn-icon btn-sm" type="button" data-copy='<link rel="stylesheet" href="mate.css">
+<script src="mate.js" defer></script>' data-tip="Copiar" aria-label="Copiar"><svg class="icon icon-copy"><use href="#i-copy"/></svg><svg class="icon icon-done"><use href="#i-check"/></svg></button>
+        </div>
+      </div>
+      <div class="glass pad stack" style="--gap:.8rem">
+        <h3 class="flush">Poné el fondo y el modo</h3>
+        <p class="small muted flush">El vidrio necesita algo detrás. <code>.backdrop</code> pone luces fuera de foco; o usá tu propia foto.</p>
+        <div class="snippet">
+<pre class="code" data-lang="html">&lt;html lang="es" data-mode="night"&gt;
+&lt;body&gt;
+  &lt;div class="backdrop"&gt;&lt;/div&gt;</pre>
+        </div>
+      </div>
+      <div class="glass pad stack" style="--gap:.8rem">
+        <h3 class="flush">Usalo desde JS</h3>
+        <p class="small muted flush">O no: casi todo anda con atributos <code>data-*</code>.</p>
+        <div class="snippet">
+<pre class="code" data-lang="js">Mate.toast({ title: 'Listo', glow: 'yerba' })
+Mate.mode('day')
+Mate.accent('malbec')
+Mate.open('#mi-dialogo')</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="demos" style="margin-top:1rem">
+      <article class="demo wide" data-nocode>
+        <div class="demo-head"><h3>Atributos</h3><p>La API de todos los días. Todo funciona por delegación de eventos: el HTML que agregues después también anda.</p></div>
+        <div class="demo-stage col fill">
+          <div class="table-wrap">
+            <table class="table api">
+              <thead><tr><th scope="col">Atributo</th><th scope="col">Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td><code>data-open="#id"</code></td><td>Abre un dialog, cajón, paleta, popover o sidebar.</td></tr>
+                <tr><td><code>data-close</code></td><td>Cierra el contenedor más cercano, o el <code>#id</code> que le pases.</td></tr>
+                <tr><td><code>data-tip</code> · <code>data-tip-pos</code></td><td>Tooltip sin JS, arriba, a la derecha, abajo o a la izquierda.</td></tr>
+                <tr><td><code>data-toast='{…}'</code></td><td>Muestra un toast con <code>title</code>, <code>body</code>, <code>glow</code>, <code>icon</code> y <code>timeout</code>.</td></tr>
+                <tr><td><code>data-copy</code> · <code>data-copy-target</code></td><td>Copia un texto o el contenido de otro elemento, y avisa.</td></tr>
+                <tr><td><code>data-mode="day|night|auto"</code></td><td>Modo del documento o de un subárbol.</td></tr>
+                <tr><td><code>data-mode-toggle</code></td><td>En un checkbox o botón: alterna día y noche.</td></tr>
+                <tr><td><code>data-accent="yerba"</code></td><td>Cambia el acento global (botón o radio).</td></tr>
+                <tr><td><code>data-glass="off"</code></td><td>Vidrio sólido en ese subárbol.</td></tr>
+                <tr><td><code>data-sidebar-toggle</code></td><td>Abre o cierra el sidebar que lo contiene, o el <code>#id</code> indicado.</td></tr>
+                <tr><td><code>data-toggle="button"</code></td><td>Alterna <code>aria-pressed</code> en botones, chips y baldosas.</td></tr>
+                <tr><td><code>data-dismiss</code></td><td>Cierra un aviso, banner, toast o etiqueta con una salida suave.</td></tr>
+                <tr><td><code>data-contextmenu="#menu"</code></td><td>Abre un menú <code>popover</code> donde se hace click derecho.</td></tr>
+                <tr><td><code>data-steps="#id"</code> · <code>data-go</code></td><td>Avanza o retrocede un stepper.</td></tr>
+                <tr><td><code>data-carousel="prev|next"</code></td><td>Mueve el carrusel que lo contiene.</td></tr>
+                <tr><td><code>data-check-all</code></td><td>Marca todas las filas de la tabla y queda indeterminado a medias.</td></tr>
+                <tr><td><code>data-calendar</code> · <code>data-uptime</code> · <code>data-spark</code></td><td>Componentes que se dibujan solos a partir de un valor.</td></tr>
+                <tr><td><code>data-scrollspy</code></td><td>Marca con <code>aria-current</code> el link de la sección visible.</td></tr>
+                <tr><td><code>data-mate-persist</code></td><td>En <code>&lt;html&gt;</code>: recuerda modo y acento entre visitas.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo" data-nocode>
+        <div class="demo-head"><h3>JavaScript</h3><p>Para cuando necesitás hacerlo desde código.</p></div>
+        <div class="demo-stage col fill">
+          <dl class="kv">
+            <dt><code>Mate.toast(opts)</code></dt><dd>Devuelve <code>{ el, dismiss }</code>.</dd>
+            <dt><code>Mate.open(el)</code></dt><dd>Abre lo que sea, como <code>data-open</code>.</dd>
+            <dt><code>Mate.close(el)</code></dt><dd>Lo cierra.</dd>
+            <dt><code>Mate.mode(m)</code></dt><dd><code>'day'</code>, <code>'night'</code> o <code>'auto'</code>. Sin argumento, lo lee.</dd>
+            <dt><code>Mate.accent(c)</code></dt><dd>Nombre de la paleta o cualquier color CSS.</dd>
+            <dt><code>Mate.sidebar(el, v)</code></dt><dd>Abre, cierra o alterna.</dd>
+            <dt><code>Mate.place(f, a)</code></dt><dd>Posiciona algo flotante junto a un ancla.</dd>
+            <dt><code>Mate.init(el)</code></dt><dd>Dibuja lo que se agregó después.</dd>
+            <dt><code>Mate.t</code></dt><dd>Textos de la interfaz, para traducir.</dd>
+          </dl>
+        </div>
+      </article>
+
+      <article class="demo" data-nocode>
+        <div class="demo-head"><h3>Eventos y Tailwind</h3><p>Todo emite <code>mate:*</code> con burbujeo. Y para convivir con Tailwind, cargá Mate primero.</p></div>
+        <div class="demo-stage col fill">
+          <div class="chips">
+            <span class="chip">mate:open</span><span class="chip">mate:close</span><span class="chip">mate:change</span><span class="chip">mate:mode</span><span class="chip">mate:accent</span><span class="chip">mate:copy</span><span class="chip">mate:complete</span><span class="chip">mate:sort</span><span class="chip">mate:spy</span>
+          </div>
+<pre class="code" data-lang="css" style="margin:0">/* mate.css declara este orden: */
+@layer mate.tokens, mate.base, mate.surfaces,
+       mate.components, mate.utilities;
+
+/* Tailwind y tu CSS van después, y ganan. */</pre>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="row spread">
+      <div class="row"><span class="orb orb-sm glow-celeste"><svg class="icon"><use href="#i-mate"/></svg></span><span><strong>Mate 1.0</strong> <span class="faint">· MIT</span></span></div>
+      <p class="small faint flush">Hecho en Argentina. El vidrio es mate y el mate, amargo.</p>
+    </div>
+  </footer>
+</main>
+
+<dialog class="palette" id="palette" aria-label="Buscar en Mate">
+  <div class="palette-search">
+    <svg class="icon"><use href="#i-search"/></svg>
+    <input type="text" placeholder="Buscá un componente o una acción" aria-label="Buscar">
+    <kbd class="kbd">esc</kbd>
+  </div>
+  <div class="palette-list" id="palette-list">
+    <div class="palette-group">Acciones</div>
+    <button class="palette-item glow-sol" type="button" data-mode-toggle data-keywords="dia noche tema dark light"><span class="orb"><svg class="icon"><use href="#i-sun"/></svg></span>Alternar modo día y noche</button>
+    <button class="palette-item glow-yerba" type="button" data-accent="yerba" data-keywords="color acento verde"><span class="orb"><svg class="icon"><use href="#i-palette"/></svg></span>Acento yerba</button>
+    <button class="palette-item glow-malbec" type="button" data-accent="malbec" data-keywords="color acento violeta"><span class="orb"><svg class="icon"><use href="#i-palette"/></svg></span>Acento malbec</button>
+    <button class="palette-item glow-celeste" type="button" data-accent="celeste" data-keywords="color acento azul bandera"><span class="orb"><svg class="icon"><use href="#i-palette"/></svg></span>Acento celeste</button>
+    <button class="palette-item glow-dulce" type="button" data-toast='{"title":"Hola","body":"Esto es un toast lanzado desde la paleta.","glow":"dulce","icon":"bell"}' data-keywords="notificacion aviso"><span class="orb"><svg class="icon"><use href="#i-bell"/></svg></span>Probar un toast</button>
+    <p class="palette-empty" hidden>Nada por acá. Probá con "modal", "uptime" o "switch".</p>
+  </div>
+  <div class="palette-foot">
+    <span><kbd class="kbd">↑</kbd><kbd class="kbd">↓</kbd> moverse</span>
+    <span><kbd class="kbd">↵</kbd> abrir</span>
+    <span><kbd class="kbd">esc</kbd> cerrar</span>
+  </div>
+</dialog>
+
+<script>
+{
+  /* Docs: arma el código de cada demo ANTES de que Mate toque el DOM */
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const slug = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const dedent = (s) => {
+    const lines = s.replace(/^\s*\n/, '').replace(/\s+$/, '').split('\n');
+    const ind = Math.min(...lines.filter((l) => /^ +</.test(l)).map((l) => l.match(/^ */)[0].length));
+    return lines.map((l) => (l.startsWith(' '.repeat(ind)) ? l.slice(ind) : l)).join('\n');
+  };
+  const tidy = (s) => s
+    .replace(/<\/use>/g, '').replace(/(<use [^>]*?)>/g, '$1/>')
+    .replace(/ ([\w-]+)=""/g, ' $1')
+    .replace(/ ([\w-]+)="([^"]*&quot;[^"]*)"/g, (m, k, v) => ` ${k}='${v.replace(/&quot;/g, '"')}'`);
+  const hlHtml = (s) => esc(s)
+    .replace(/(&lt;!--[\s\S]*?--&gt;)/g, '<span class="t-com">$1</span>')
+    .replace(/([\w:-]+)=(&quot;[\s\S]*?&quot;|&#39;[\s\S]*?&#39;)/g, '<span class="t-attr">$1</span>=<span class="t-str">$2</span>')
+    .replace(/(&lt;\/?)([\w-]+)/g, '$1<span class="t-tag">$2</span>');
+  const hlCode = (s) => esc(s)
+    .replace(/(\/\*[\s\S]*?\*\/)/g, '<span class="t-com">$1</span>')
+    .replace(/(&#39;[^&]*?&#39;)/g, '<span class="t-str">$1</span>')
+    .replace(/\b(Mate|@layer)\b/g, '<span class="t-key">$1</span>')
+    .replace(/\b(title|glow)(?=:)/g, '<span class="t-attr">$1</span>');
+  window.__docs = { esc, hlHtml };
+
+  const ico = (id, cls = 'icon') => `<svg class="${cls}"><use href="#i-${id}"/></svg>`;
+  const list = document.getElementById('palette-list');
+  const empty = list.querySelector('.palette-empty');
+  document.querySelectorAll('.sec').forEach((sec) => {
+    const title = sec.querySelector('.sec-head h2').textContent;
+    const icon = sec.querySelector('.sec-head use').getAttribute('href').slice(3);
+    const glow = [...sec.querySelector('.sec-head .orb').classList].find((c) => c.startsWith('glow-')) || '';
+    const group = document.createElement('div');
+    group.className = 'palette-group';
+    group.textContent = title;
+    list.insertBefore(group, empty);
+    sec.querySelectorAll('.demo').forEach((demo) => {
+      const h = demo.querySelector('h3').textContent;
+      if (!demo.id) demo.id = 'c-' + slug(h);
+      const a = document.createElement('a');
+      a.className = 'palette-item ' + glow;
+      a.href = '#' + demo.id;
+      a.dataset.keywords = title;
+      a.innerHTML = `<span class="orb">${ico(icon)}</span>${esc(h)}<span class="menu-end">${esc(title)}</span>`;
+      list.insertBefore(a, empty);
+
+      if (demo.hasAttribute('data-nocode')) return;
+      const stage = demo.querySelector('.demo-stage');
+      const code = tidy(dedent(stage.innerHTML));
+      const pre = document.createElement('pre');
+      pre.className = 'code';
+      pre.id = demo.id + '-code';
+      pre.hidden = true;
+      pre.innerHTML = hlHtml(code);
+      const foot = document.createElement('div');
+      foot.className = 'demo-foot';
+      foot.innerHTML = `<button class="btn btn-ghost btn-sm" type="button" data-code aria-expanded="false" aria-controls="${pre.id}">${ico('code')}Ver código</button>`
+        + `<button class="btn btn-ghost btn-icon btn-sm push" type="button" data-copy data-tip="Copiar HTML" aria-label="Copiar el HTML de ${esc(h)}">${ico('copy', 'icon icon-copy')}${ico('check', 'icon icon-done')}</button>`;
+      foot.querySelector('[data-copy]').dataset.copy = code;
+      demo.append(foot, pre);
+    });
+  });
+  document.querySelectorAll('pre.code[data-lang]').forEach((pre) => {
+    const src = pre.textContent;
+    pre.innerHTML = pre.dataset.lang === 'html' ? hlHtml(src) : hlCode(src);
+  });
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-code]');
+    if (!b) return;
+    const pre = document.getElementById(b.getAttribute('aria-controls'));
+    const open = pre.hidden;
+    pre.hidden = !open;
+    b.setAttribute('aria-expanded', String(open));
+    b.lastChild.textContent = open ? 'Ocultar código' : 'Ver código';
+  });
+
+  /* Datos de las demos que se generan */
+  const indet = document.getElementById('f-indet');
+  if (indet) indet.indeterminate = true;
+}
+</script>
+<script src="dist/mate.js"></script>
+<script>
+{
+  /* Docs: menú en el celular */
+  const nav = document.getElementById('nav');
+  const mq = matchMedia('(max-width: 760px)');
+  const sync = () => { nav.inert = mq.matches && !nav.classList.contains('is-expanded'); };
+  nav.addEventListener('mate:open', sync);
+  nav.addEventListener('mate:close', sync);
+  mq.addEventListener('change', sync);
+  sync();
+  nav.addEventListener('click', (e) => { if (mq.matches && e.target.closest('a[href^="#"]')) Mate.sidebar(nav, false); });
+  document.querySelector('.docs-scrim').addEventListener('click', () => Mate.sidebar(nav, false));
+
+  /* Docs: el modal avisa con un toast cuando se crea */
+  const dlg = document.getElementById('dlg-new');
+  dlg.addEventListener('close', () => {
+    if (dlg.returnValue === 'ok') {
+      const name = document.getElementById('dn-name').value.trim() || 'bsas-02';
+      Mate.toast({ title: 'Servidor creado', body: `${name} va a aparecer cuando el agente reporte.`, glow: 'yerba', icon: 'check' });
+    }
+    dlg.returnValue = '';
+  });
+
+  /* Hacelo tuyo */
+  const rs = document.documentElement.style;
+  const $ = (id) => document.getElementById(id);
+  const blur = $('pg-blur');
+  const sat = $('pg-sat');
+  const rad = $('pg-radius');
+  const glassOff = $('pg-glass');
+  const out = $('pg-css');
+  const defaults = { blur: 22, sat: 170, rad: 26 };
+  const named = ['celeste', 'yerba', 'sol', 'brasa', 'malbec', 'dulce'];
+  function apply() {
+    const r = +rad.value;
+    rs.setProperty('--blur', blur.value + 'px');
+    rs.setProperty('--sat', sat.value + '%');
+    rs.setProperty('--r-lg', r + 'px');
+    rs.setProperty('--r', Math.round(r * .7) + 'px');
+    rs.setProperty('--r-sm', Math.round(r * .46) + 'px');
+    rs.setProperty('--r-xl', Math.round(r * 1.3) + 'px');
+    if (glassOff.checked) document.documentElement.dataset.glass = 'off';
+    else delete document.documentElement.dataset.glass;
+    const acc = Mate.accent();
+    const css = [
+      ':root {',
+      `  --accent: ${named.includes(acc) ? `var(--${acc})` : acc};`,
+      `  --blur: ${blur.value}px;`,
+      `  --sat: ${sat.value}%;`,
+      `  --r-xl: ${Math.round(r * 1.3)}px;`,
+      `  --r-lg: ${r}px;`,
+      `  --r: ${Math.round(r * .7)}px;`,
+      `  --r-sm: ${Math.round(r * .46)}px;`,
+      '}',
+      Mate.mode() === 'day' ? '\n/* y en el html */\n<html data-mode="day">' : '',
+      glassOff.checked ? (Mate.mode() === 'day' ? '' : '\n/* y en el html */') + '\n<html data-glass="off">' : '',
+    ].join('\n').trim();
+    out.textContent = css;
+    out.innerHTML = window.__docs.esc(css)
+      .replace(/(--[\w-]+)/g, '<span class="t-attr">$1</span>')
+      .replace(/(\/\*.*?\*\/)/g, '<span class="t-com">$1</span>');
+    document.querySelector('#personalizar [data-copy]').dataset.copy = css;
+  }
+  [blur, sat, rad, glassOff].forEach((el) => el.addEventListener('input', apply));
+  glassOff.addEventListener('change', apply);
+  document.addEventListener('mate:accent', apply);
+  document.addEventListener('mate:mode', apply);
+  $('pg-reset').addEventListener('click', () => {
+    blur.value = defaults.blur; sat.value = defaults.sat; rad.value = defaults.rad; glassOff.checked = false;
+    ['--blur', '--sat', '--r-lg', '--r', '--r-sm', '--r-xl'].forEach((p) => rs.removeProperty(p));
+    Mate.accent('celeste');
+    Mate.mode('night');
+    Mate.init(document.getElementById('personalizar'));
+    apply();
+  });
+  apply();
+  /* El accent restaurado de una visita anterior marca su radio */
+  document.querySelectorAll('input[data-accent]').forEach((i) => { i.checked = i.dataset.accent === Mate.accent(); });
+  document.querySelectorAll('button[data-accent]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.accent === Mate.accent())));
+}
+</script>
+</body>
+</html>

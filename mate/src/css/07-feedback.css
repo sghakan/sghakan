@@ -1,0 +1,300 @@
+@layer mate.components {
+  /* ── Aviso ─────────────────────────────────────────────── */
+  .alert {
+    --glow: var(--info);
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: .9rem;
+    padding: .9rem 1rem;
+    border-radius: var(--r);
+    border: 1px solid color-mix(in oklab, var(--glow) 30%, transparent);
+    background:
+      radial-gradient(60% 120% at 0% 0%, color-mix(in oklab, var(--glow) 16%, transparent), transparent 70%),
+      var(--glass-thin);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 var(--rim-low);
+    font-size: var(--text-sm);
+  }
+  .alert > .orb { --size: 2.25rem; }
+  .alert-body { flex: 1; min-inline-size: 0; padding-top: .3rem; }
+  .alert-body strong { display: block; margin-bottom: .1rem; }
+  .alert-body p { margin: 0; color: var(--ink-2); }
+  .alert-success { --glow: var(--success); }
+  .alert-warning { --glow: var(--warning); }
+  .alert-danger { --glow: var(--danger); }
+  .alert .btn-icon { --_h: 2rem; margin: -.1rem -.2rem 0 0; color: var(--ink-3); }
+
+  /* Banner a lo ancho (anuncios, estado del sistema) */
+  .banner {
+    --glow: var(--accent);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem 1rem;
+    padding: .6rem 1rem;
+    border-radius: var(--r-pill);
+    border: 1px solid color-mix(in oklab, var(--glow) 28%, transparent);
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--glow) 16%, transparent), transparent), var(--glass-thin);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  /* ── Insignias ─────────────────────────────────────────── */
+  .badge {
+    --glow: var(--humo);
+    display: inline-flex;
+    align-items: center;
+    gap: .35em;
+    min-block-size: 1.5rem;
+    padding: 0 .6rem;
+    border-radius: var(--r-pill);
+    border: 1px solid color-mix(in oklab, var(--glow) 32%, transparent);
+    background: color-mix(in oklab, var(--glow) 15%, transparent);
+    color: color-mix(in oklab, var(--glow), var(--ink) 35%);
+    font: 500 var(--text-xs)/1 var(--font);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .badge-solid {
+    border-color: transparent;
+    background: radial-gradient(120% 100% at 50% 0%, rgb(255 255 255 / .3), transparent 60%), var(--glow);
+    color: var(--on-accent);
+    font-weight: 600;
+    box-shadow: 0 4px 12px -4px color-mix(in oklab, var(--glow) 80%, transparent);
+  }
+  .badge-outline { background: transparent; }
+  .badge .dot { --size: .45rem; }
+
+  /* Contador sobre un ícono u orbe */
+  .has-count { position: relative; }
+  .count {
+    position: absolute;
+    top: -.2rem;
+    inset-inline-end: -.2rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    min-inline-size: 1.2rem;
+    block-size: 1.2rem;
+    padding: 0 .3rem;
+    border-radius: var(--r-pill);
+    background: var(--danger);
+    color: #fff;
+    font: 700 .65rem/1 var(--font);
+    box-shadow: 0 0 0 2px var(--bg), 0 4px 10px -2px color-mix(in oklab, var(--danger) 80%, transparent);
+  }
+
+  /* ── Punto de estado ──────────────────────────────────── */
+  .dot {
+    --glow: var(--success);
+    --size: .6rem;
+    position: relative;
+    display: inline-block;
+    flex: none;
+    inline-size: var(--size);
+    block-size: var(--size);
+    border-radius: 50%;
+    background: var(--glow);
+    box-shadow: 0 0 10px color-mix(in oklab, var(--glow) 80%, transparent);
+    vertical-align: middle;
+  }
+  .dot-pulse::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--glow);
+    animation: mate-pulse 1.8s var(--ease-out) infinite;
+  }
+  .dot-idle { --glow: var(--sol); }
+  .dot-off { --glow: var(--brasa); }
+  .dot-muted { --glow: var(--humo); box-shadow: none; }
+  @keyframes mate-pulse { 0% { scale: 1; opacity: .7; } 100% { scale: 3; opacity: 0; } }
+
+  /* ── Progreso ──────────────────────────────────────────── */
+  .progress {
+    --glow: var(--accent);
+    --value: 0;
+    position: relative;
+    block-size: .55rem;
+    border-radius: var(--r-pill);
+    background: linear-gradient(to bottom, var(--deep-bot), var(--deep-top));
+    box-shadow: inset 0 1px 3px var(--shade), inset 0 -1px 0 var(--rim-low);
+    overflow: hidden;
+  }
+  .progress::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    inline-size: calc(var(--value) * 1%);
+    border-radius: inherit;
+    background:
+      linear-gradient(to bottom, rgb(255 255 255 / .35), transparent 60%),
+      linear-gradient(90deg, color-mix(in oklab, var(--glow) 70%, black 8%), var(--glow));
+    box-shadow: 0 0 16px color-mix(in oklab, var(--glow) 70%, transparent);
+    transition: inline-size .6s var(--ease-out);
+  }
+  .progress-lg { block-size: .9rem; }
+  .progress-indeterminate::before {
+    inline-size: 40%;
+    animation: mate-indeterminate 1.4s var(--ease) infinite;
+  }
+  @keyframes mate-indeterminate { from { translate: -100% 0; } to { translate: 250% 0; } }
+
+  /* Barra apilada (uso de disco, presupuesto, etc.) */
+  .progress-stack {
+    display: flex;
+    gap: 3px;
+    block-size: .7rem;
+    border-radius: var(--r-pill);
+    overflow: hidden;
+  }
+  .progress-stack > i {
+    --glow: var(--accent);
+    flex: var(--value) 1 0;
+    background: linear-gradient(to bottom, rgb(255 255 255 / .3), transparent 70%), var(--glow);
+  }
+  .progress-stack > i:not([class]) { background: var(--deep-bot); }
+
+  /* ── Anillo ────────────────────────────────────────────── */
+  .ring {
+    --glow: var(--accent);
+    --value: 0;
+    --size: 5.5rem;
+    --track: .55rem;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: var(--size);
+    block-size: var(--size);
+    border-radius: 50%;
+    font: 600 calc(var(--size) * .22)/1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+  .ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(var(--glow) calc(var(--value) * 1%), var(--deep-bot) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--track)), #000 calc(100% - var(--track) + 1px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--track)), #000 calc(100% - var(--track) + 1px));
+    filter: drop-shadow(0 0 6px color-mix(in oklab, var(--glow) 60%, transparent));
+  }
+  .ring small { display: block; margin-top: .2em; font: 500 .7rem/1 var(--font); color: var(--ink-3); text-align: center; }
+
+  /* ── Indicadores de carga ─────────────────────────────── */
+  .spinner {
+    --glow: var(--accent);
+    --size: 1.6rem;
+    display: inline-block;
+    inline-size: var(--size);
+    block-size: var(--size);
+    border-radius: 50%;
+    background: conic-gradient(from 90deg, transparent, var(--glow));
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    animation: mate-spin .8s linear infinite;
+  }
+  .dots { --glow: var(--accent); display: inline-flex; gap: .3rem; }
+  .dots > i {
+    inline-size: .5rem;
+    block-size: .5rem;
+    border-radius: 50%;
+    background: var(--glow);
+    animation: mate-bounce 1s var(--ease) infinite;
+  }
+  .dots > i:nth-child(2) { animation-delay: .15s; }
+  .dots > i:nth-child(3) { animation-delay: .3s; }
+  @keyframes mate-bounce { 0%, 80%, 100% { translate: 0 0; opacity: .35; } 40% { translate: 0 -.4rem; opacity: 1; } }
+
+  /* El cebador: un mate con vapor, para cargas largas */
+  .loader-mate {
+    --glow: var(--yerba);
+    position: relative;
+    display: inline-block;
+    inline-size: 4rem;
+    block-size: 5rem;
+  }
+  .loader-mate .gourd {
+    position: absolute;
+    inset: auto 0 0;
+    block-size: 3.4rem;
+    border-radius: 42% 42% 48% 48% / 30% 30% 70% 70%;
+    background:
+      radial-gradient(60% 40% at 35% 30%, rgb(255 255 255 / .35), transparent 70%),
+      radial-gradient(120% 90% at 50% 0%, #a46b3f, #5a3520 75%);
+    box-shadow: inset 0 -6px 10px rgb(0 0 0 / .35), 0 10px 20px -10px rgb(0 0 0 / .6);
+  }
+  .loader-mate .gourd::before {
+    content: "";
+    position: absolute;
+    top: -.25rem;
+    left: 12%;
+    right: 12%;
+    block-size: .7rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, var(--glow), color-mix(in oklab, var(--glow), #1d3b1a 50%));
+    box-shadow: 0 0 0 2px #c9a24e, inset 0 2px 3px rgb(0 0 0 / .3);
+  }
+  .loader-mate .bombilla {
+    position: absolute;
+    left: 56%;
+    bottom: 2.7rem;
+    inline-size: .22rem;
+    block-size: 2.4rem;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #8d939c, #e9edf2 50%, #9aa1aa);
+    rotate: 18deg;
+    transform-origin: bottom;
+  }
+  .loader-mate .steam {
+    position: absolute;
+    bottom: 3.3rem;
+    inline-size: .8rem;
+    block-size: 1.6rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, light-dark(rgb(30 40 60 / .25), rgb(255 255 255 / .4)), transparent);
+    opacity: 0;
+    animation: mate-steam 2.4s var(--ease) infinite;
+  }
+  .loader-mate .steam:nth-of-type(1) { left: 22%; }
+  .loader-mate .steam:nth-of-type(2) { left: 38%; animation-delay: .8s; }
+  .loader-mate .steam:nth-of-type(3) { left: 30%; animation-delay: 1.6s; }
+  @keyframes mate-steam {
+    0% { opacity: 0; translate: 0 0; scale: .6 .8; }
+    30% { opacity: 1; }
+    100% { opacity: 0; translate: .4rem -1.8rem; scale: 1.2 1.4; }
+  }
+
+  /* ── Esqueleto ─────────────────────────────────────────── */
+  .skeleton {
+    display: block;
+    min-block-size: 1rem;
+    border-radius: var(--r-xs);
+    background:
+      linear-gradient(100deg, transparent 30%, light-dark(rgb(255 255 255 / .7), rgb(255 255 255 / .08)) 50%, transparent 70%) 0 0 / 250% 100%,
+      var(--hover);
+    animation: mate-shimmer 1.6s linear infinite;
+  }
+  .skeleton-circle { border-radius: 50%; }
+  .skeleton-text { block-size: .75rem; margin-block: .45rem; }
+  @keyframes mate-shimmer { from { background-position: 125% 0, 0 0; } to { background-position: -125% 0, 0 0; } }
+
+  /* ── Estado vacío ─────────────────────────────────────── */
+  .empty {
+    display: grid;
+    justify-items: center;
+    gap: .4rem;
+    padding: var(--sp-6) var(--sp-4);
+    text-align: center;
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+  }
+  .empty > .orb { margin-bottom: .5rem; }
+  .empty h3, .empty h4 { margin: 0; color: var(--ink); font-size: var(--text-lg); }
+  .empty p { max-inline-size: 30ch; margin: 0 0 .6rem; }
+}
